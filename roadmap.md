@@ -2,7 +2,8 @@
 
 - [x] Homepage design preview approved; Booking.com hotel photos authorized. Hotix, per-person-per-night multi-currency pricing and separate Five Senses spa confirmed.
 - [x] Source genuine hotel photos for the homepage preview; originals traced to the exact Expedia hotel listing (Booking.com listing could not be reliably located).
-- [x] Stage 1: English homepage design preview delivered; desktop/mobile, gallery and request-only flow verified. Awaiting the hotel’s visual review.
+- [x] Stage 1: English homepage design preview delivered and design approved by the hotel.
+- [x] Matched the approved layout to the uploaded blue-and-gold logo; original artwork is shown in the header/footer, browser icon replaced, and desktop/mobile checks passed.
 - [ ] Stage 2: public pages and English/French/Arabic — awaiting approval and missing hotel content.
 - [ ] Stage 3: verify Hotix connectivity; implement live bookings or delivered booking requests with per-person-per-night multi-currency pricing and distinct Five Senses spa enquiries — awaiting approval, Hotix access, rates/rules and hotel contact details.
 - [ ] Stage 4: contracted payment connection and sandbox checks — awaiting approval and merchant/booking-engine contracts.

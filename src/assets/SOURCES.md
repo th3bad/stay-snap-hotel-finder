@@ -12,3 +12,7 @@ Original image IDs on images.trvl-media.com, under lodging/112000000/111920000/1
 - `6a6b9806.jpg`: resort exterior
 
 No image of Five Senses was available; its section explicitly marks photography as missing rather than showing a different spa.
+
+## Official logo
+
+`nahrawess-logo.png.asset.json` references the hotel's original `Fichier_1.png`, uploaded by the owner. The original transparent artwork and its blue/gold colors are preserved. The header and footer show that exact artwork; the browser icon uses the blue symbol cropped from it, padded to a 64 × 64 PNG. The logo contains historical “RESORT & THALASSO” wording; no thalasso services are offered or implied elsewhere on the website.

@@ -8,6 +8,7 @@ import coastMobile from '@/assets/nahrawess-coast-pool-mobile.webp.asset.json';
 import beach from '@/assets/nahrawess-beach.webp.asset.json';
 import courtyard from '@/assets/nahrawess-courtyard.webp.asset.json';
 import resort from '@/assets/nahrawess-resort.webp.asset.json';
+import logo from '@/assets/nahrawess-logo.png.asset.json';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -22,9 +23,8 @@ export const Route = createFileRoute('/')({
 });
 
 function Brand({ footer = false }: { footer?: boolean }) {
-  return <a className="wordmark" href="#top" aria-label="Nahrawess Resort home">
-    {!footer && <svg className="brand-symbol" viewBox="0 0 50 22" fill="none" aria-hidden="true"><path d="M12 19a13 13 0 0 1 26 0M5 19h40M25 0v4M10 5l4 4M40 5l-4 4M3 11l5 3M47 11l-5 3" stroke="currentColor" strokeWidth="1.1"/></svg>}
-    <span className="brand-name">NAHRAWESS</span><span className="brand-caption">R E S O R T · H A M M A M E T</span>
+  return <a className={footer ? 'wordmark footer-logo' : 'wordmark'} href="#top" aria-label="Nahrawess Resort home">
+    <img className="brand-logo" src={logo.url} alt="Nahrawess Resort — official logo" width="148" height="97"/>
   </a>;
 }
 

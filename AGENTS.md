@@ -32,3 +32,4 @@ use the editor.
 ## Website preview architecture
 - Keep the approved homepage design preview at the index route; use local dialogs for unapproved booking/detail flows so no live integration or enquiry delivery is implied.
 - Reference hotel media through committed asset pointers and keep source attribution in `src/assets/SOURCES.md` so genuine photography remains traceable.
+- Use the connected Lovable Cloud for future persistent booking requests through TanStack server functions; keep Hotix as the inventory authority to avoid conflicting bookings.

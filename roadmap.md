@@ -7,7 +7,8 @@
 - [ ] Make the footer logo transparent and choose a complementary footer background — requested; paused while the user provides the next details.
 - [ ] Stage 2: public pages and English/French/Arabic — approved to proceed; paused at the user's request, with missing hotel content still required.
 - [ ] Stage 3: verify Hotix connectivity; implement live bookings or delivered booking requests with per-person-per-night multi-currency pricing and distinct Five Senses spa enquiries — approved to prepare; paused pending the user's next message, Hotix access, rates/rules and hotel contact details. Lovable Cloud is connected; no booking tables or delivery have been implemented.
-- [ ] Pricing clarification: hotel rates will always be in TND, per the latest instruction. The EUR 32.000 Hotix contract example is not an approved public TND price. Awaiting clarification whether EUR remains a display-only estimate, plus approved public TND rates and promotion rules before implementing totals.
+- [x] Pricing/display rule confirmed: hotel rates stay in TND; international guests may see an estimated EUR equivalent using a hotel-approved exchange rate. The EUR 32.000 Hotix contract example is not an approved public TND price.
+- [ ] Implement pricing totals and EUR estimates — blocked by approved public TND rates, promotion/guest rules and a hotel-approved exchange rate; location mapping/detection still unconfirmed.
 - [ ] Stage 4: contracted payment connection and sandbox checks — awaiting approval and merchant/booking-engine contracts.
 - [ ] Stage 5: secure staff content/enquiry dashboard — awaiting approval of this later stage.
 - [ ] Stage 6: launch testing, legal/content review and staff guide — awaiting approved live integrations and hotel/legal review.

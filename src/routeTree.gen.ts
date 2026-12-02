@@ -10,33 +10,219 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BookingRouteImport } from './routes/booking'
+import { Route as BookingPoliciesRouteImport } from './routes/booking-policies'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DiningRouteImport } from './routes/dining'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as FamilyRouteImport } from './routes/family'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as LocationRouteImport } from './routes/location'
+import { Route as OffersRouteImport } from './routes/offers'
+import { Route as PoolsBeachRouteImport } from './routes/pools-beach'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RoomsRouteImport } from './routes/rooms'
+import { Route as SpaRouteImport } from './routes/spa'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookingRoute = BookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookingPoliciesRoute = BookingPoliciesRouteImport.update({
+  id: '/booking-policies',
+  path: '/booking-policies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiningRoute = DiningRouteImport.update({
+  id: '/dining',
+  path: '/dining',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilyRoute = FamilyRouteImport.update({
+  id: '/family',
+  path: '/family',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocationRoute = LocationRouteImport.update({
+  id: '/location',
+  path: '/location',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OffersRoute = OffersRouteImport.update({
+  id: '/offers',
+  path: '/offers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoolsBeachRoute = PoolsBeachRouteImport.update({
+  id: '/pools-beach',
+  path: '/pools-beach',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoomsRoute = RoomsRouteImport.update({
+  id: '/rooms',
+  path: '/rooms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpaRoute = SpaRouteImport.update({
+  id: '/spa',
+  path: '/spa',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/booking': typeof BookingRoute
+  '/booking-policies': typeof BookingPoliciesRoute
+  '/contact': typeof ContactRoute
+  '/dining': typeof DiningRoute
+  '/events': typeof EventsRoute
+  '/family': typeof FamilyRoute
+  '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
+  '/location': typeof LocationRoute
+  '/offers': typeof OffersRoute
+  '/pools-beach': typeof PoolsBeachRoute
+  '/privacy': typeof PrivacyRoute
+  '/rooms': typeof RoomsRoute
+  '/spa': typeof SpaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/booking': typeof BookingRoute
+  '/booking-policies': typeof BookingPoliciesRoute
+  '/contact': typeof ContactRoute
+  '/dining': typeof DiningRoute
+  '/events': typeof EventsRoute
+  '/family': typeof FamilyRoute
+  '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
+  '/location': typeof LocationRoute
+  '/offers': typeof OffersRoute
+  '/pools-beach': typeof PoolsBeachRoute
+  '/privacy': typeof PrivacyRoute
+  '/rooms': typeof RoomsRoute
+  '/spa': typeof SpaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/booking': typeof BookingRoute
+  '/booking-policies': typeof BookingPoliciesRoute
+  '/contact': typeof ContactRoute
+  '/dining': typeof DiningRoute
+  '/events': typeof EventsRoute
+  '/family': typeof FamilyRoute
+  '/faq': typeof FaqRoute
+  '/gallery': typeof GalleryRoute
+  '/location': typeof LocationRoute
+  '/offers': typeof OffersRoute
+  '/pools-beach': typeof PoolsBeachRoute
+  '/privacy': typeof PrivacyRoute
+  '/rooms': typeof RoomsRoute
+  '/spa': typeof SpaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/booking'
+    | '/booking-policies'
+    | '/contact'
+    | '/dining'
+    | '/events'
+    | '/family'
+    | '/faq'
+    | '/gallery'
+    | '/location'
+    | '/offers'
+    | '/pools-beach'
+    | '/privacy'
+    | '/rooms'
+    | '/spa'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/booking'
+    | '/booking-policies'
+    | '/contact'
+    | '/dining'
+    | '/events'
+    | '/family'
+    | '/faq'
+    | '/gallery'
+    | '/location'
+    | '/offers'
+    | '/pools-beach'
+    | '/privacy'
+    | '/rooms'
+    | '/spa'
+  id:
+    | '__root__'
+    | '/'
+    | '/booking'
+    | '/booking-policies'
+    | '/contact'
+    | '/dining'
+    | '/events'
+    | '/family'
+    | '/faq'
+    | '/gallery'
+    | '/location'
+    | '/offers'
+    | '/pools-beach'
+    | '/privacy'
+    | '/rooms'
+    | '/spa'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BookingRoute: typeof BookingRoute
+  BookingPoliciesRoute: typeof BookingPoliciesRoute
+  ContactRoute: typeof ContactRoute
+  DiningRoute: typeof DiningRoute
+  EventsRoute: typeof EventsRoute
+  FamilyRoute: typeof FamilyRoute
+  FaqRoute: typeof FaqRoute
+  GalleryRoute: typeof GalleryRoute
+  LocationRoute: typeof LocationRoute
+  OffersRoute: typeof OffersRoute
+  PoolsBeachRoute: typeof PoolsBeachRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RoomsRoute: typeof RoomsRoute
+  SpaRoute: typeof SpaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +234,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/booking': {
+      id: '/booking'
+      path: '/booking'
+      fullPath: '/booking'
+      preLoaderRoute: typeof BookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking-policies': {
+      id: '/booking-policies'
+      path: '/booking-policies'
+      fullPath: '/booking-policies'
+      preLoaderRoute: typeof BookingPoliciesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dining': {
+      id: '/dining'
+      path: '/dining'
+      fullPath: '/dining'
+      preLoaderRoute: typeof DiningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/family': {
+      id: '/family'
+      path: '/family'
+      fullPath: '/family'
+      preLoaderRoute: typeof FamilyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/location': {
+      id: '/location'
+      path: '/location'
+      fullPath: '/location'
+      preLoaderRoute: typeof LocationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offers': {
+      id: '/offers'
+      path: '/offers'
+      fullPath: '/offers'
+      preLoaderRoute: typeof OffersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pools-beach': {
+      id: '/pools-beach'
+      path: '/pools-beach'
+      fullPath: '/pools-beach'
+      preLoaderRoute: typeof PoolsBeachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rooms': {
+      id: '/rooms'
+      path: '/rooms'
+      fullPath: '/rooms'
+      preLoaderRoute: typeof RoomsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spa': {
+      id: '/spa'
+      path: '/spa'
+      fullPath: '/spa'
+      preLoaderRoute: typeof SpaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BookingRoute: BookingRoute,
+  BookingPoliciesRoute: BookingPoliciesRoute,
+  ContactRoute: ContactRoute,
+  DiningRoute: DiningRoute,
+  EventsRoute: EventsRoute,
+  FamilyRoute: FamilyRoute,
+  FaqRoute: FaqRoute,
+  GalleryRoute: GalleryRoute,
+  LocationRoute: LocationRoute,
+  OffersRoute: OffersRoute,
+  PoolsBeachRoute: PoolsBeachRoute,
+  PrivacyRoute: PrivacyRoute,
+  RoomsRoute: RoomsRoute,
+  SpaRoute: SpaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

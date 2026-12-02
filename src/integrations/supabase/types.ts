@@ -14,7 +14,110 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      booking_requests: {
+        Row: {
+          adults: number
+          arrival: string
+          board_preference: string
+          child_ages: number[]
+          consent: boolean
+          country: string
+          created_at: string
+          departure: string
+          display_currency: string
+          email: string
+          extras: string
+          guest_name: string
+          id: string
+          language: string
+          phone: string
+          promo_code: string
+          rate_currency: string
+          room_preference: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          adults: number
+          arrival: string
+          board_preference?: string
+          child_ages?: number[]
+          consent: boolean
+          country?: string
+          created_at?: string
+          departure: string
+          display_currency: string
+          email: string
+          extras?: string
+          guest_name: string
+          id: string
+          language: string
+          phone?: string
+          promo_code?: string
+          rate_currency?: string
+          room_preference?: string
+          status?: string
+        }
+        Update: {
+          adults?: number
+          arrival?: string
+          board_preference?: string
+          child_ages?: number[]
+          consent?: boolean
+          country?: string
+          created_at?: string
+          departure?: string
+          display_currency?: string
+          email?: string
+          extras?: string
+          guest_name?: string
+          id?: string
+          language?: string
+          phone?: string
+          promo_code?: string
+          rate_currency?: string
+          room_preference?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      contact_submissions: {
+        Row: {
+          consent: boolean
+          created_at: string
+          email: string
+          guest_name: string
+          id: string
+          kind: string
+          language: string
+          message: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent: boolean
+          created_at?: string
+          email: string
+          guest_name: string
+          id: string
+          kind: string
+          language: string
+          message: string
+          status?: string
+        }
+        Update: {
+          consent?: boolean
+          created_at?: string
+          email?: string
+          guest_name?: string
+          id?: string
+          kind?: string
+          language?: string
+          message?: string
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

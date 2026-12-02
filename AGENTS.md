@@ -30,6 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Website preview architecture
-- Keep the approved homepage design preview at the index route; use local dialogs for unapproved booking/detail flows so no live integration or enquiry delivery is implied.
+- Preserve the approved homepage at the index route; approved public sections use separate content routes with unique head metadata and a shared localized shell.
 - Reference hotel media through committed asset pointers and keep source attribution in `src/assets/SOURCES.md` so genuine photography remains traceable.
-- Use the connected Lovable Cloud for future persistent booking requests through TanStack server functions; keep Hotix as the inventory authority to avoid conflicting bookings.
+- Store booking and separate contact/spa requests through validated insert-only TanStack server functions in Lovable Cloud; keep independent inventory confirmation disabled until allocation rules are implemented, because the booking system is not linked to the PMS.
+- Keep occupancy pricing rules in a tested client-safe module and require owner-supplied rates before displaying totals, so request collection cannot imply an approved quote.
+- Keep language and display preferences in a shared hydration-safe provider so public pages and guest forms remain consistent across navigation.

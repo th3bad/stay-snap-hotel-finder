@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796221955618,
+      "tag": "0000_hotel_booking_and_contact_requests",
+      "breakpoints": true
+    }
+  ]
 }

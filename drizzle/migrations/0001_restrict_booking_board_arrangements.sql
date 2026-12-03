@@ -1,0 +1,1 @@
+ALTER TABLE public.booking_requests ADD CONSTRAINT booking_requests_board_arrangement CHECK (board_preference IN ('DP','ALL_INCLUSIVE_SOFT'));

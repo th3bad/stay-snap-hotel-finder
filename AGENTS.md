@@ -35,3 +35,6 @@ use the editor.
 - Store booking and separate contact/spa requests through validated insert-only TanStack server functions in Lovable Cloud; keep independent inventory confirmation disabled until allocation rules are implemented, because the booking system is not linked to the PMS.
 - Keep occupancy pricing rules in a tested client-safe module and require owner-supplied rates before displaying totals, so request collection cannot imply an approved quote.
 - Keep language and display preferences in a shared hydration-safe provider so public pages and guest forms remain consistent across navigation.
+
+- Keep fact-sheet room descriptions separate from availability; conflicting category counts are never inventory.
+- Keep approved seasonal rates in a client-safe pricing module with nightly date-band lookup and concrete tariff tests; estimates exclude unresolved guest combinations and fees, and never imply booking confirmation.

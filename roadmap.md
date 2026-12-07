@@ -6,7 +6,8 @@
 - [x] Matched the approved layout to the uploaded blue-and-gold logo; original artwork is shown in the header/footer, browser icon replaced, and desktop/mobile checks passed.
 - [x] Make the footer logo transparent on a complementary light background; desktop/mobile rendering verified.
 - [x] Stage 2: public page layouts, navigation and English/French/Arabic with RTL implemented and verified; all content routes have individual head metadata.
-- [ ] Complete hotel content — blocked by room details/photos, restaurant and activity information, Five Senses photos/menu/hours, phone/address, and approved legal policies.
+- [ ] Complete hotel content — fact sheet supplied; add verified room categories, facilities, dining, family activities, spa hours and contact/location details. Room photos, spa prices/photos and legal policies remain pending.
+- [ ] Publish approved TARIF.pdf seasonal TND rates and tested booking estimates; EUR exchange rate and ambiguous guest/supplement rules remain pending.
 - [x] Stage 3 request collection: four-step booking form with dates, child ages, board preferences, guest details and review; separate spa/hotel/event enquiries. Real booking and spa test submissions were confirmed in Cloud and removed by ID.
 - [ ] Enable owner emails to reservation@nahrawess.tn — blocked by verified sender domain; no emails are currently sent.
 - [ ] Independent live bookings and local/online inventory allocation — blocked by owner-supplied inventory/confirmation and local-entry rules; no Hotix integration required or implied.

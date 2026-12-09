@@ -29,10 +29,13 @@ export function stayEstimate(arrival:string,departure:string,adults:number,child
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end-start>366*86400000)return null;
  const nights=(end-start)/86400000;let total=0;let minimum=1;let firstRate:number|null=null;
  for(let day=start;day<end;day+=86400000){const season=seasonFor(new Date(day).toISOString().slice(0,10));if(!season)return null;const base=board==='DP'?season.dp:season.ais;if(base===null)return {reason:'board' as const};minimum=Math.max(minimum,season.minimum);firstRate??=base;
- // Infant rates and supplement/discount interactions require owner clarification.
- if(children>0||adults<1||adults>3||!['garden','sea','accessible','junior'].includes(room)||room==='accessible'&&adults>2||room==='junior'&&adults!==2||adults===3&&room==='sea')return {reason:'occupancy' as const,base,minimum};
+ // Infant, family and unclear view-supplement interactions require a hotel quotation.
+ const knownRooms=['single-garden','single-sea','garden','sea','triple-garden','triple-view','family-standard','family-superior','accessible','junior'];
+ const wrongOccupancy=(['single-garden','single-sea'].includes(room)&&adults!==1)||(['garden','sea','accessible'].includes(room)&&adults>2)||room==='triple-garden'&&adults!==3||room==='junior'&&adults!==2;
+ const quoteOnly=['triple-view','family-standard','family-superior'].includes(room);
+ if(children>0||adults<1||adults>3||!knownRooms.includes(room)||wrongOccupancy||quoteOnly)return {reason:'occupancy' as const,base,minimum};
  const price=roomNightPrice(base,adults as 1|2|3,season.single);if(price===null)return null;
- total+=price+adults*(room==='sea'?season.sea:room==='junior'?season.junior:0);
+ total+=price+adults*(['sea','single-sea'].includes(room)?season.sea:room==='junior'?season.junior:0);
  }
  return {total:Math.round(total*1000)/1000,base:firstRate,minimum,nights,minimumMet:nights>=minimum};
 }

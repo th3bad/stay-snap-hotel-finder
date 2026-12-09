@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { BookingForm } from '@/components/hotel/booking-form';
-type BookingSearch = {arrival?:string;departure?:string;adults?:number};
+type BookingSearch = {arrival?:string;departure?:string;adults?:number;room?:string};
 export const Route = createFileRoute('/booking')({
  validateSearch:(search:Record<string,unknown>):BookingSearch=>{
   const result:BookingSearch={};

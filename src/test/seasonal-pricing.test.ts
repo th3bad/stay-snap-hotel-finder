@@ -20,7 +20,10 @@ describe('Approved TARIF.pdf seasonal rates',()=>{
  it('has no gaps or overlaps across the approved validity period',()=>{for(let day=Date.parse('2026-11-07');day<=Date.parse('2027-10-31');day+=86400000){const date=new Date(day).toISOString().slice(0,10);expect(seasons.filter(s=>date>=s.from&&date<=s.to)).toHaveLength(1);}});
  it('charges two DP adult bases at 108 for seven nights',()=>{expect(stayEstimate('2027-01-03','2027-01-10',2,0,'garden','DP')).toMatchObject({total:1512,nights:7});});
  it('adds the supplied 70 TND single supplement',()=>{expect(stayEstimate('2027-01-03','2027-01-04',1,0,'garden','DP')).toMatchObject({total:178});});
- it('reduces the third adult base by 30 percent',()=>{expect(stayEstimate('2027-01-03','2027-01-04',3,0,'garden','DP')).toMatchObject({total:291.6});});
+ it('reduces the third adult base by 30 percent in the Booking.com triple garden room',()=>{expect(stayEstimate('2027-01-03','2027-01-04',3,0,'triple-garden','DP')).toMatchObject({total:291.6});});
+ it('prices the Booking.com single garden room with its single supplement',()=>{expect(stayEstimate('2027-01-03','2027-01-04',1,0,'single-garden','DP')).toMatchObject({total:178});});
+ it('prices the Booking.com single sea room with both supplements',()=>{expect(stayEstimate('2027-01-03','2027-01-04',1,0,'single-sea','DP')).toMatchObject({total:198});});
+ it('requires the hotel to resolve the unspecified triple view supplement',()=>{expect(stayEstimate('2027-01-03','2027-01-04',3,0,'triple-view','DP')).toMatchObject({reason:'occupancy'});});
  it('prices each occupied night across a season boundary, excluding departure',()=>{expect(stayEstimate('2026-12-10','2026-12-12',2,0,'garden','DP')).toMatchObject({total:446,minimum:2,minimumMet:true});});
  it('does not price unavailable summer DP',()=>{expect(stayEstimate('2027-04-30','2027-05-02',2,0,'garden','DP')).toEqual({reason:'board'});});
  it('shows the five-night minimum from 25 July',()=>{expect(stayEstimate('2027-07-25','2027-07-28',2,0,'garden','ALL_INCLUSIVE_SOFT')).toMatchObject({minimum:5,minimumMet:false,total:2358});});

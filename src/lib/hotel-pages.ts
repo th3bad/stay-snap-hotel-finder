@@ -3,7 +3,7 @@ import coast from '@/assets/nahrawess-coast-pool.webp.asset.json';
 import courtyard from '@/assets/nahrawess-courtyard.webp.asset.json';
 import resort from '@/assets/nahrawess-resort.webp.asset.json';
 import type { Words } from '@/components/hotel/context';
-import { factSections, roomAmenities, roomTypes } from './hotel-facts';
+import { factSections, roomAmenities } from './hotel-facts';
 export type PageKey = 'rooms'|'spa'|'dining'|'pools-beach'|'family'|'events'|'offers'|'gallery'|'location'|'faq'|'contact'|'booking-policies'|'privacy';
 export type PageContent = {title:Words;intro:Words;image?:string;imageAlt?:Words;sections:{title:Words;text:Words}[]};
 const pending:Words=['[TO COMPLETE]','[À COMPLÉTER]','[يُستكمل]'];

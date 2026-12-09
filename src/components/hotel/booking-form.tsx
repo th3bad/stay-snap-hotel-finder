@@ -9,7 +9,7 @@ import { roomTypes } from '@/lib/hotel-facts';
 import { BookingRates } from './rates';
 import { useHotel } from './context';
 import { HotelShell } from './shell';
-export function BookingForm({initial}:{initial:{arrival?:string;departure?:string;adults?:number}}) {
+export function BookingForm({initial}:{initial:{arrival?:string;departure?:string;adults?:number;room?:string}}) {
  const {t,language,currency}=useHotel();const submit=useServerFn(submitBooking);
  const [step,setStep]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [reference,setReference]=useState('');const [requestId,setRequestId]=useState('');
  const [arrival,setArrival]=useState(initial.arrival??'');const [departure,setDeparture]=useState(initial.departure??'');const [adults,setAdults]=useState(initial.adults??2);const [childAges,setChildAges]=useState<string[]>([]);

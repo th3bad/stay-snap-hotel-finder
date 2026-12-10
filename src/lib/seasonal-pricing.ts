@@ -31,7 +31,7 @@ export function stayEstimate(arrival:string,departure:string,adults:number,child
  for(let day=start;day<end;day+=86400000){const season=seasonFor(new Date(day).toISOString().slice(0,10));if(!season)return null;const base=board==='DP'?season.dp:season.ais;if(base===null)return {reason:'board' as const};minimum=Math.max(minimum,season.minimum);firstRate??=base;
  // Infant, family and unclear view-supplement interactions require a hotel quotation.
  const knownRooms=['single-garden','single-sea','garden','sea','triple-garden','triple-view','family-standard','family-superior','accessible','junior'];
- const wrongOccupancy=(['single-garden','single-sea'].includes(room)&&adults!==1)||(['garden','sea','accessible'].includes(room)&&adults>2)||room==='triple-garden'&&adults!==3||room==='junior'&&adults!==2;
+ const wrongOccupancy=(['single-garden','single-sea'].includes(room)&&adults!==1)||(['sea','accessible'].includes(room)&&adults>2)||room==='triple-garden'&&adults!==3||room==='junior'&&adults!==2;
  const quoteOnly=['triple-view','family-standard','family-superior'].includes(room);
  if(children>0||adults<1||adults>3||!knownRooms.includes(room)||wrongOccupancy||quoteOnly)return {reason:'occupancy' as const,base,minimum};
  const price=roomNightPrice(base,adults as 1|2|3,season.single);if(price===null)return null;

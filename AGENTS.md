@@ -38,3 +38,5 @@ use the editor.
 
 - Keep fact-sheet room descriptions separate from availability; conflicting category counts are never inventory.
 - Keep approved seasonal rates in a client-safe pricing module with nightly date-band lookup and concrete tariff tests; estimates exclude unresolved guest combinations and fees, and never imply booking confirmation.
+
+- Keep Booking.com room-option presentation and source-associated galleries in `RoomCollection`, using the shared room catalog for booking choices; map occupancy options to the approved tariff rather than treating repeated listings as inventory.

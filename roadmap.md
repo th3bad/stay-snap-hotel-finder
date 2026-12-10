@@ -7,9 +7,9 @@
 - [x] Make the footer logo transparent on a complementary light background; desktop/mobile rendering verified.
 - [x] Stage 2: public page layouts, navigation and English/French/Arabic with RTL implemented and verified; all content routes have individual head metadata.
 - [x] Add supplied fact-sheet details: six room categories and booking choices, amenities, dining, family activities, pools, spa hours, meeting rooms and contact/location details; verified in EN/FR/AR.
-- [ ] Add Booking.com room options, authorized interior galleries and direct room-specific TND estimate links — in progress; Junior Suite, accessible-room and Five Senses photography remain unverified, and Superior Family size/layout awaits the owner's source choice.
+- [x] Add eight distinct Booking.com room options with authorized interior galleries plus fact-sheet Junior Suite/accessible options; direct TND estimate links tested for single garden/sea and triple garden, French and Arabic mobile layouts verified. Owner-confirmed Superior Family: approximately 44 m² and two bedrooms. Junior Suite/accessible-specific photography remains pending.
 - [ ] Finish missing hotel content — blocked by Junior Suite, accessible-room and Five Senses photos, spa menu/prices and approved cancellation/privacy policies.
-- [x] Publish 19 approved TARIF.pdf seasonal TND bands and adult booking estimates, minimum-stay notices, room supplements and DP-unavailable notices; 42 tests passed and booking review verified in desktop/mobile EN/FR/AR.
+- [x] Publish 19 approved TARIF.pdf seasonal TND bands and adult booking estimates, minimum-stay notices, room supplements and DP-unavailable notices; 45 tests passed and booking review verified in desktop/mobile EN/FR/AR.
 - [x] Stage 3 request collection: four-step booking form with dates, child ages, board preferences, guest details and review; separate spa/hotel/event enquiries. Real booking and spa test submissions were confirmed in Cloud and removed by ID.
 - [ ] Enable owner emails to reservation@nahrawess.tn — blocked by verified sender domain; no emails are currently sent.
 - [ ] Independent live bookings and local/online inventory allocation — blocked by owner-supplied inventory/confirmation and local-entry rules; no Hotix integration required or implied.

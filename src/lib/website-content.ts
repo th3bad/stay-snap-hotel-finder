@@ -1,0 +1,25 @@
+import type { Words } from '@/components/hotel/context';
+import type { RoomType } from './hotel-facts';
+import type { Season } from './seasonal-pricing';
+
+export type SiteImage = {
+ id:string;slot:string;url:string;storagePath:string|null;alt:Words;sortOrder:number;active:boolean;
+};
+export type PublicWebsiteContent = {
+ ok:boolean;rooms:RoomType[];seasons:Season[];images:SiteImage[];eurRate:number|null;
+};
+export type AdminRoom = RoomType & {active:boolean;sortOrder:number};
+export type AdminProfile = {id:string;displayName:string;jobTitle:string;phone:string;avatarUrl:string;avatarPath:string|null};
+export type BookingRequest = {
+ id:string;createdAt:string;arrival:string;departure:string;adults:number;childAges:number[];roomPreference:string;boardPreference:string;
+ extras:string;promoCode:string;guestName:string;email:string;phone:string;country:string;language:string;displayCurrency:string;status:string;adminNotes:string;
+};
+export type ContactSubmission = {
+ id:string;createdAt:string;kind:string;guestName:string;email:string;message:string;language:string;status:string;adminNotes:string;
+};
+export type ActivityEntry = {id:string;createdAt:string;action:string;entityType:string;entityId:string;summary:Record<string,unknown>};
+export type AdminData = {
+ rooms:AdminRoom[];seasons:Season[];images:SiteImage[];bookingRequests:BookingRequest[];contactSubmissions:ContactSubmission[];
+ activity:ActivityEntry[];profile:AdminProfile|null;eurRate:number|null;adminEmail:string;
+};
+export const emptyPublicContent:PublicWebsiteContent={ok:false,rooms:[],seasons:[],images:[],eurRate:null};

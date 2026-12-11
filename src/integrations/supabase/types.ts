@@ -14,8 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_activity: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          summary: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          summary?: NonNullable<Json>
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          summary?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      admin_allowlist: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       booking_requests: {
         Row: {
+          admin_notes: string
           adults: number
           arrival: string
           board_preference: string
@@ -38,6 +86,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_notes?: string
           adults: number
           arrival: string
           board_preference?: string
@@ -59,6 +108,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          admin_notes?: string
           adults?: number
           arrival?: string
           board_preference?: string
@@ -83,6 +133,7 @@ export type Database = {
       }
       contact_submissions: {
         Row: {
+          admin_notes: string
           consent: boolean
           created_at: string
           email: string
@@ -95,6 +146,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_notes?: string
           consent: boolean
           created_at?: string
           email: string
@@ -106,6 +158,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          admin_notes?: string
           consent?: boolean
           created_at?: string
           email?: string
@@ -118,15 +171,276 @@ export type Database = {
         }
         Relationships: []
       }
+      exchange_rates: {
+        Row: {
+          currency: string
+          tnd_per_unit: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          currency: string
+          tnd_per_unit: number
+          updated_at?: string
+        }
+        Update: {
+          currency?: string
+          tnd_per_unit?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_path: string | null
+          avatar_url: string
+          display_name: string
+          id: string
+          job_title: string
+          phone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_path?: string | null
+          avatar_url?: string
+          display_name?: string
+          id: string
+          job_title?: string
+          phone?: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_path?: string | null
+          avatar_url?: string
+          display_name?: string
+          id?: string
+          job_title?: string
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      room_photos: {
+        Row: {
+          alt_ar: string
+          alt_en: string
+          alt_fr: string
+          created_at: string
+          id: string
+          room_id: string
+          sort_order: number
+          storage_path: string | null
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt_ar: string
+          alt_en: string
+          alt_fr: string
+          created_at?: string
+          id?: string
+          room_id: string
+          sort_order?: number
+          storage_path?: string | null
+          url: string
+        }
+        Update: {
+          alt_ar?: string
+          alt_en?: string
+          alt_fr?: string
+          created_at?: string
+          id?: string
+          room_id?: string
+          sort_order?: number
+          storage_path?: string | null
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_photos_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "room_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      room_types: {
+        Row: {
+          active: boolean
+          default_adults: number
+          description_ar: string
+          description_en: string
+          description_fr: string
+          id: string
+          name_ar: string
+          name_en: string
+          name_fr: string
+          rate_note_ar: string
+          rate_note_en: string
+          rate_note_fr: string
+          sort_order: number
+          source: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          default_adults?: number
+          description_ar: string
+          description_en: string
+          description_fr: string
+          id: string
+          name_ar: string
+          name_en: string
+          name_fr: string
+          rate_note_ar: string
+          rate_note_en: string
+          rate_note_fr: string
+          sort_order?: number
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          default_adults?: number
+          description_ar?: string
+          description_en?: string
+          description_fr?: string
+          id?: string
+          name_ar?: string
+          name_en?: string
+          name_fr?: string
+          rate_note_ar?: string
+          rate_note_en?: string
+          rate_note_fr?: string
+          sort_order?: number
+          source?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seasonal_rates: {
+        Row: {
+          active: boolean
+          ais: number
+          dp: number | null
+          ends_on: string
+          family_supplement: number
+          id: string
+          junior_supplement: number
+          minimum_nights: number
+          sea_supplement: number
+          single_supplement: number
+          starts_on: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          ais: number
+          dp?: number | null
+          ends_on: string
+          family_supplement: number
+          id?: string
+          junior_supplement: number
+          minimum_nights?: number
+          sea_supplement: number
+          single_supplement: number
+          starts_on: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          ais?: number
+          dp?: number | null
+          ends_on?: string
+          family_supplement?: number
+          id?: string
+          junior_supplement?: number
+          minimum_nights?: number
+          sea_supplement?: number
+          single_supplement?: number
+          starts_on?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_images: {
+        Row: {
+          active: boolean
+          alt_ar: string
+          alt_en: string
+          alt_fr: string
+          id: string
+          slot: string
+          sort_order: number
+          storage_path: string | null
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          alt_ar: string
+          alt_en: string
+          alt_fr: string
+          id?: string
+          slot: string
+          sort_order?: number
+          storage_path?: string | null
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          alt_ar?: string
+          alt_en?: string
+          alt_fr?: string
+          id?: string
+          slot?: string
+          sort_order?: number
+          storage_path?: string | null
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -253,6 +567,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

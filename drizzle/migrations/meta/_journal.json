@@ -15,6 +15,20 @@
       "when": 1796286092428,
       "tag": "0001_restrict_booking_board_arrangements",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796974934726,
+      "tag": "0002_create_secure_hotel_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796974969344,
+      "tag": "0003_seed_editable_hotel_content",
+      "breakpoints": true
     }
   ]
 }

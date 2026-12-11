@@ -17,7 +17,7 @@
 - [x] Pricing/display rule confirmed: hotel rates stay in TND; international guests may see an estimated EUR equivalent using a hotel-approved exchange rate. The EUR 32.000 Hotix contract example is not an approved public TND price.
 - [ ] Finish child/family and foreign-currency totals — blocked by infant rates, ambiguous family/single and discounted room-supplement interactions, and the owner’s EUR exchange rate. Eligible adult accommodation estimates exclude tourist tax, invoice fees and extras.
 - [ ] Stage 4: contracted payment connection and sandbox checks — awaiting approval and merchant/booking-engine contracts.
-- [ ] Stage 5: secure staff content/enquiry dashboard — awaiting approval of this later stage.
+- [ ] Stage 5: secure staff content/enquiry dashboard — approved 11 December 2026. Build Google/Lovable sign-in, admin role for it@nahrawess.tn, editable admin profiles/avatars, live room/photo/seasonal-rate editing, booking/enquiry review and activity history. Public buckets are workspace-blocked; use private image storage with signed URLs.
 - [ ] Stage 6: launch testing, legal/content review and staff guide — awaiting approved live integrations and hotel/legal review.
 
 Homepage design is approved. The user resumed public pages, footer and booking-request implementation. Payments and staff-dashboard stages are not yet approved. Live booking/payments additionally require provider access, verified hotel details and applicable contracts.

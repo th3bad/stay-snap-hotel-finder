@@ -18,7 +18,7 @@ export type BookingRequest = {
 export type ContactSubmission = {
  id:string;createdAt:string;kind:string;guestName:string;email:string;message:string;language:string;status:string;adminNotes:string;
 };
-export type ActivityEntry = {id:string;createdAt:string;action:string;entityType:string;entityId:string;summary:Record<string,unknown>};
+export type ActivityEntry = {id:string;createdAt:string;action:string;entityType:string;entityId:string;summary:Record<string,string|number|boolean|null>};
 export type AdminData = {
  rooms:AdminRoom[];seasons:AdminSeason[];images:SiteImage[];bookingRequests:BookingRequest[];contactSubmissions:ContactSubmission[];
  activity:ActivityEntry[];profile:AdminProfile|null;eurRate:number|null;adminEmail:string;

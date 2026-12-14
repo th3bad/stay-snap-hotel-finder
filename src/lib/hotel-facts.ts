@@ -8,7 +8,7 @@ import seaBalcony from '@/assets/room-sea-balcony.webp.asset.json';
 import twinRoom from '@/assets/room-twin.webp.asset.json';
 import superiorBathroom from '@/assets/room-superior-bathroom.webp.asset.json';
 
-export type RoomPhoto = {src:string;alt:Words};
+export type RoomPhoto = {id?:string;src:string;alt:Words};
 export type RoomType = {id:string;name:Words;description:Words;rateNote:Words;photos:RoomPhoto[];defaultAdults:number;source:'booking'|'fact-sheet'};
 const gardenRoom:RoomPhoto={src:gardenBlue.url,alt:['Blue-and-white guest room with desk and balcony','Chambre bleue et blanche avec bureau et balcon','غرفة باللونين الأزرق والأبيض مع مكتب وشرفة']};
 const gardenRoomDetail:RoomPhoto={src:gardenDetail.url,alt:['Guest room with mirror, desk and balcony','Chambre avec miroir, bureau et balcon','غرفة مع مرآة ومكتب وشرفة']};

@@ -1,6 +1,6 @@
 import { roomNightPrice, type boardPlans } from './occupancy-pricing';
 export type Board = typeof boardPlans[number];
-export type Season = {from:string;to:string;dp:number|null;ais:number;single:number;sea:number;family:number;junior:number;minimum:number};
+export type Season = {id:string;from:string;to:string;dp:number|null;ais:number;single:number;sea:number;family:number;junior:number;minimum:number};
 // Approved public TARIF.pdf, memo 07/11/2026. No exchange rate is implied.
 export const seasons: Season[] = [
  ['2026-11-07','2026-12-10',108,138,70,20,70,100,1],
@@ -22,13 +22,13 @@ export const seasons: Season[] = [
  ['2027-09-20','2027-09-30',null,254,120,40,100,150,3],
  ['2027-10-01','2027-10-16',null,215,100,30,90,150,1],
  ['2027-10-17','2027-10-31',null,202,100,30,90,150,1],
-].map(([from,to,dp,ais,single,sea,family,junior,minimum])=>({from:String(from),to:String(to),dp:dp===null?null:Number(dp),ais:Number(ais),single:Number(single),sea:Number(sea),family:Number(family),junior:Number(junior),minimum:Number(minimum)}));
-export function seasonFor(date:string) { return seasons.find(s=>date>=s.from&&date<=s.to); }
-export function stayEstimate(arrival:string,departure:string,adults:number,children:number,room:string,board:Board) {
+].map(([from,to,dp,ais,single,sea,family,junior,minimum])=>({id:`season-${String(from)}`,from:String(from),to:String(to),dp:dp===null?null:Number(dp),ais:Number(ais),single:Number(single),sea:Number(sea),family:Number(family),junior:Number(junior),minimum:Number(minimum)}));
+export function seasonFor(date:string,rateSeasons:Season[]=seasons) { return rateSeasons.find(s=>date>=s.from&&date<=s.to); }
+export function stayEstimate(arrival:string,departure:string,adults:number,children:number,room:string,board:Board,rateSeasons:Season[]=seasons) {
  const start=Date.parse(arrival+'T00:00:00Z'); const end=Date.parse(departure+'T00:00:00Z');
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end-start>366*86400000)return null;
  const nights=(end-start)/86400000;let total=0;let minimum=1;let firstRate:number|null=null;
- for(let day=start;day<end;day+=86400000){const season=seasonFor(new Date(day).toISOString().slice(0,10));if(!season)return null;const base=board==='DP'?season.dp:season.ais;if(base===null)return {reason:'board' as const};minimum=Math.max(minimum,season.minimum);firstRate??=base;
+ for(let day=start;day<end;day+=86400000){const season=seasonFor(new Date(day).toISOString().slice(0,10),rateSeasons);if(!season)return null;const base=board==='DP'?season.dp:season.ais;if(base===null)return {reason:'board' as const};minimum=Math.max(minimum,season.minimum);firstRate??=base;
  // Infant, family and unclear view-supplement interactions require a hotel quotation.
  const knownRooms=['single-garden','single-sea','garden','sea','triple-garden','triple-view','family-standard','family-superior','accessible','junior'];
  const wrongOccupancy=(['single-garden','single-sea'].includes(room)&&adults!==1)||(['sea','accessible'].includes(room)&&adults>2)||room==='triple-garden'&&adults!==3||room==='junior'&&adults!==2;

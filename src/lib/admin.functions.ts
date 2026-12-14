@@ -6,7 +6,7 @@ import { assertAdmin, recordActivity } from './admin.server';
 import type { AdminData, SiteImage } from './website-content';
 import type { RoomPhoto } from './hotel-facts';
 
-const words={en:z.string().trim().min(1).max(2500),fr:z.string().trim().min(1).max(2500),ar:z.string().trim().min(1).max(2500)};
+const words=z.object({en:z.string().trim().min(1).max(2500),fr:z.string().trim().min(1).max(2500),ar:z.string().trim().min(1).max(2500)});
 const roomSchema=z.object({id:z.string().regex(/^[a-z0-9-]+$/),name:words,description:words,rateNote:words,defaultAdults:z.number().int().min(1).max(3),source:z.enum(['booking','fact-sheet']),sortOrder:z.number().int().min(0).max(10000),active:z.boolean()});
 const seasonSchema=z.object({id:z.string().uuid().nullable(),from:z.string().date(),to:z.string().date(),dp:z.number().min(0).max(100000).nullable(),ais:z.number().min(0).max(100000),single:z.number().min(0).max(100000),sea:z.number().min(0).max(100000),family:z.number().min(0).max(100000),junior:z.number().min(0).max(100000),minimum:z.number().int().min(1).max(30),active:z.boolean()}).refine(value=>value.to>=value.from,{message:'End date must not be before start date'});
 const imageSchema=z.object({id:z.string().uuid(),alt:words,sortOrder:z.number().int().min(0).max(10000),active:z.boolean()});
@@ -34,7 +34,7 @@ export const getAdminData=createServerFn({method:'GET'}).middleware([requireSupa
   seasons:(ratesResult.data??[]).map(rate=>({id:rate.id,from:rate.starts_on,to:rate.ends_on,dp:rate.dp===null?null:Number(rate.dp),ais:Number(rate.ais),single:Number(rate.single_supplement),sea:Number(rate.sea_supplement),family:Number(rate.family_supplement),junior:Number(rate.junior_supplement),minimum:rate.minimum_nights,active:rate.active})),images,
   bookingRequests:(bookingsResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,arrival:row.arrival,departure:row.departure,adults:row.adults,childAges:row.child_ages,roomPreference:row.room_preference,boardPreference:row.board_preference,extras:row.extras,promoCode:row.promo_code,guestName:row.guest_name,email:row.email,phone:row.phone,country:row.country,language:row.language,displayCurrency:row.display_currency,status:row.status,adminNotes:row.admin_notes})),
   contactSubmissions:(contactsResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,kind:row.kind,guestName:row.guest_name,email:row.email,message:row.message,language:row.language,status:row.status,adminNotes:row.admin_notes})),
-  activity:(activityResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,action:row.action,entityType:row.entity_type,entityId:row.entity_id,summary:typeof row.summary==='object'&&row.summary!==null&&!Array.isArray(row.summary)?row.summary:{}})),
+  activity:(activityResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,action:row.action,entityType:row.entity_type,entityId:row.entity_id,summary:typeof row.summary==='object'&&row.summary!==null&&!Array.isArray(row.summary)?row.summary as Record<string,string|number|boolean|null>:{}})),
   profile:profileResult.data?{id:profileResult.data.id,displayName:profileResult.data.display_name,jobTitle:profileResult.data.job_title,phone:profileResult.data.phone,avatarUrl:profileResult.data.avatar_path?(signed.get(profileResult.data.avatar_path)??profileResult.data.avatar_url):profileResult.data.avatar_url,avatarPath:profileResult.data.avatar_path}:null,
   eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):null,adminEmail:typeof context.claims.email==='string'?context.claims.email:'',
  };

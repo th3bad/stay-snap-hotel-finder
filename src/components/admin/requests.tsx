@@ -47,6 +47,22 @@ function Review({ kind, item }: { kind: "booking" | "contact"; item: Item }) {
   );
 }
 
+const tones: Record<string, string> = {
+  pending: "bg-[var(--accent)] text-[var(--gold)]",
+  reviewed: "bg-[var(--secondary)] text-[var(--sea-deep)]",
+  closed: "bg-muted text-muted-foreground",
+};
+
+function Status({ value }: { value: string }) {
+  return (
+    <span
+      className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${tones[value] ?? ""}`}
+    >
+      {value}
+    </span>
+  );
+}
+
 const received = (value: string) => new Date(value).toLocaleString("en-GB");
 
 export function Requests({ data }: { data: AdminData }) {
@@ -74,6 +90,7 @@ export function Requests({ data }: { data: AdminData }) {
       <h2 className="text-2xl">Booking requests ({bookings.length})</h2>
       {bookings.map((b) => (
         <article key={b.id} className={cardClass}>
+          <Status value={b.status} />
           <h3 className="text-xl">
             {b.guestName} · NR-{b.id.slice(0, 8).toUpperCase()}
           </h3>
@@ -99,6 +116,7 @@ export function Requests({ data }: { data: AdminData }) {
       <h2 className="text-2xl">Enquiries ({enquiries.length})</h2>
       {enquiries.map((c) => (
         <article key={c.id} className={cardClass}>
+          <Status value={c.status} />
           <h3 className="text-xl">
             {c.guestName} · {c.kind}
           </h3>

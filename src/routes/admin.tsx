@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  BedDouble,
+  CalendarRange,
+  History,
+  Images as ImagesIcon,
+  Inbox,
+  UserRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
@@ -26,12 +34,12 @@ export const Route = createFileRoute("/admin")({
 });
 
 const tabs = [
-  ["requests", "Requests", Requests],
-  ["rooms", "Rooms", Rooms],
-  ["rates", "Rates", Rates],
-  ["images", "Website photos", Images],
-  ["profile", "Profile", Profile],
-  ["activity", "Activity", Activity],
+  ["requests", "Requests", Requests, Inbox],
+  ["rooms", "Rooms", Rooms, BedDouble],
+  ["rates", "Rates", Rates, CalendarRange],
+  ["images", "Website photos", Images, ImagesIcon],
+  ["profile", "Profile", Profile, UserRound],
+  ["activity", "Activity", Activity, History],
 ] as const;
 
 function AdminPage() {
@@ -47,30 +55,37 @@ function AdminPage() {
   }, [queryClient]);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-4 md:p-8" dir="ltr">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl">Nahrawess staff dashboard</h1>
-        <div className="flex gap-2">
-          <Button asChild variant="ghost">
-            <Link to="/">View website</Link>
-          </Button>
-          {userId && (
-            <Button variant="outline" onClick={() => void supabase.auth.signOut()}>
-              Sign out
+    <div className="min-h-screen bg-background" dir="ltr">
+      <header className="bg-[var(--sea-deep)] text-[var(--on-photo)]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 md:px-8">
+          <h1 className="text-2xl">Nahrawess staff dashboard</h1>
+          <div className="flex gap-2">
+            <Button asChild variant="ghost">
+              <Link to="/">View website</Link>
             </Button>
-          )}
+            {userId && (
+              <Button
+                className="bg-[var(--brand-gold)] text-[var(--sea-deep)] hover:bg-[var(--brand-gold)]/90"
+                onClick={() => void supabase.auth.signOut()}
+              >
+                Sign out
+              </Button>
+            )}
+          </div>
         </div>
       </header>
-      {userId === undefined ? <p>Loading…</p> : userId ? <Dashboard /> : <SignIn />}
+      <main className="mx-auto max-w-7xl p-4 md:p-8">
+        {userId === undefined ? <p>Loading…</p> : userId ? <Dashboard /> : <SignIn />}
+      </main>
       <Toaster />
-    </main>
+    </div>
   );
 }
 
 function SignIn() {
   const [error, setError] = useState("");
   return (
-    <section className="space-y-3">
+    <section className="mx-auto mt-10 max-w-md space-y-4 rounded-xl border border-border border-t-4 border-t-[var(--turquoise)] bg-card p-8 text-center">
       <p>Sign in with the hotel’s administrator account.</p>
       <Button
         onClick={async () => {
@@ -105,20 +120,45 @@ function Dashboard() {
     ) : (
       <p>Loading…</p>
     );
+  const pending = (items: { status: string }[]) =>
+    items.filter((item) => item.status === "pending").length;
+  const summary = [
+    ["Bookings waiting", pending(data.bookingRequests), "bg-[var(--accent)]"],
+    ["Enquiries waiting", pending(data.contactSubmissions), "bg-[var(--secondary)]"],
+    ["Rooms on website", data.rooms.filter((room) => room.active).length, "bg-card"],
+    ["Published seasons", data.seasons.filter((season) => season.active).length, "bg-card"],
+  ] as const;
   return (
-    <Tabs defaultValue="requests">
-      <TabsList className="h-auto flex-wrap">
-        {tabs.map(([id, label]) => (
-          <TabsTrigger key={id} value={id}>
-            {label}
-          </TabsTrigger>
+    <div className="space-y-6">
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {summary.map(([label, value, tone]) => (
+          <div key={label} className={`rounded-xl border border-border p-5 ${tone}`}>
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="mt-1 font-display text-4xl font-semibold">{value}</dd>
+          </div>
         ))}
-      </TabsList>
-      {tabs.map(([id, , Panel]) => (
-        <TabsContent key={id} value={id}>
-          <Panel data={data} />
-        </TabsContent>
-      ))}
-    </Tabs>
+      </dl>
+      <Tabs defaultValue="requests" className="gap-6 md:grid md:grid-cols-[13rem_minmax(0,1fr)]">
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-card p-2 md:sticky md:top-4 md:flex-col md:items-stretch md:self-start">
+          {tabs.map(([id, label, , Icon]) => (
+            <TabsTrigger
+              key={id}
+              value={id}
+              className="justify-start gap-2 px-3 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            >
+              <Icon size={16} />
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <div className="min-w-0">
+          {tabs.map(([id, , Panel]) => (
+            <TabsContent key={id} value={id} className="mt-4 md:mt-0">
+              <Panel data={data} />
+            </TabsContent>
+          ))}
+        </div>
+      </Tabs>
+    </div>
   );
 }

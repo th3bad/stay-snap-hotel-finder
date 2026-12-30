@@ -5,7 +5,7 @@ import { publicContentQueryOptions } from "@/lib/website-content.functions";
 import type { Words } from "@/components/hotel/context";
 
 export const inputClass = "w-full rounded-md border border-input bg-card px-3 py-2 text-sm";
-export const cardClass = "space-y-3 rounded-lg border border-border bg-card p-4";
+export const cardClass = "space-y-3 rounded-xl border border-border bg-card p-5";
 
 /** Runs a save, reports the outcome and refreshes both the dashboard and the public site. */
 export function useSave() {
@@ -60,7 +60,12 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
-export function Trilingual(props: { name: string; label: string; value?: Words | undefined; long?: boolean }) {
+export function Trilingual(props: {
+  name: string;
+  label: string;
+  value?: Words | undefined;
+  long?: boolean;
+}) {
   return (
     <div className="grid gap-3 md:grid-cols-3">
       {(["en", "fr", "ar"] as const).map((language, index) => {

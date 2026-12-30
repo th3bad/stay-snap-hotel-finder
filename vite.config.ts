@@ -8,6 +8,11 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+
+// Photos referenced as /__l5e/... are served by Lovable's hosting and are not in the repo.
+// For local development, set LOVABLE_ASSET_ORIGIN in .env.local to your Lovable site address.
+const assetOrigin = loadEnv("development", process.cwd(), "LOVABLE_")["LOVABLE_ASSET_ORIGIN"];
 
 export default defineConfig({
   tanstackStart: {
@@ -15,4 +20,7 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  ...(assetOrigin && {
+    vite: { server: { proxy: { "/__l5e": { target: assetOrigin, changeOrigin: true } } } },
+  }),
 });

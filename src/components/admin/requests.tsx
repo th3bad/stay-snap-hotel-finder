@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { saveRequestStatus } from "@/lib/admin.functions";
+import { requestStatuses } from "@/lib/request-status";
+import type { AdminData } from "@/lib/website-content";
+import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
+
+type Item = { id: string; status: string; adminNotes: string };
+
+function Review({ kind, item }: { kind: "booking" | "contact"; item: Item }) {
+  const send = useServerFn(saveRequestStatus);
+  const { busy, save } = useSave();
+  return (
+    <form
+      className="flex flex-wrap items-end gap-3"
+      onSubmit={(event) => {
+        const form = formValues(event);
+        const status = requestStatuses.find((value) => value === form.text("status")) ?? "pending";
+        void save(() =>
+          send({ data: { kind, id: item.id, status, adminNotes: form.text("notes") } }),
+        );
+      }}
+    >
+      <Field label="Status">
+        <select name="status" defaultValue={item.status} className={inputClass}>
+          {requestStatuses.map((status) => (
+            <option key={status}>{status}</option>
+          ))}
+        </select>
+      </Field>
+      <div className="min-w-60 flex-1">
+        <Field label="Staff notes">
+          <textarea
+            name="notes"
+            rows={2}
+            maxLength={5000}
+            defaultValue={item.adminNotes}
+            className={inputClass}
+          />
+        </Field>
+      </div>
+      <Button type="submit" disabled={busy}>
+        Save
+      </Button>
+    </form>
+  );
+}
+
+const received = (value: string) => new Date(value).toLocaleString("en-GB");
+
+export function Requests({ data }: { data: AdminData }) {
+  const [status, setStatus] = useState("all");
+  const keep = (item: Item) => status === "all" || item.status === status;
+  const bookings = data.bookingRequests.filter(keep);
+  const enquiries = data.contactSubmissions.filter(keep);
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-muted-foreground">
+        No email is sent to guests or staff. Reply to guests from your own mailbox. Showing up to
+        the 200 most recent of each.
+      </p>
+      <Field label="Show">
+        <select
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+          className={`${inputClass} max-w-48`}
+        >
+          {["all", ...requestStatuses].map((value) => (
+            <option key={value}>{value}</option>
+          ))}
+        </select>
+      </Field>
+      <h2 className="text-2xl">Booking requests ({bookings.length})</h2>
+      {bookings.map((b) => (
+        <article key={b.id} className={cardClass}>
+          <h3 className="text-xl">
+            {b.guestName} · NR-{b.id.slice(0, 8).toUpperCase()}
+          </h3>
+          <p className="text-sm">
+            {b.arrival} → {b.departure} · {b.adults} adults
+            {b.childAges.length > 0 && ` · children aged ${b.childAges.join(", ")}`} ·{" "}
+            {b.roomPreference || "no room preference"} · {b.boardPreference}
+          </p>
+          <p className="text-sm">
+            <a className="underline" href={`mailto:${b.email}`}>
+              {b.email}
+            </a>{" "}
+            {[b.phone, b.country, b.language.toUpperCase(), b.displayCurrency]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          {b.extras && <p className="text-sm whitespace-pre-wrap">{b.extras}</p>}
+          {b.promoCode && <p className="text-sm">Promotion code: {b.promoCode}</p>}
+          <p className="text-xs text-muted-foreground">Received {received(b.createdAt)}</p>
+          <Review kind="booking" item={b} />
+        </article>
+      ))}
+      <h2 className="text-2xl">Enquiries ({enquiries.length})</h2>
+      {enquiries.map((c) => (
+        <article key={c.id} className={cardClass}>
+          <h3 className="text-xl">
+            {c.guestName} · {c.kind}
+          </h3>
+          <a className="text-sm underline" href={`mailto:${c.email}`}>
+            {c.email}
+          </a>
+          <p className="text-sm whitespace-pre-wrap">{c.message}</p>
+          <p className="text-xs text-muted-foreground">Received {received(c.createdAt)}</p>
+          <Review kind="contact" item={c} />
+        </article>
+      ))}
+    </div>
+  );
+}

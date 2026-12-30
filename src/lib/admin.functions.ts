@@ -3,6 +3,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { assertAdmin, recordActivity } from './admin.server';
+import { requestStatuses } from './request-status';
 import type { AdminData, SiteImage } from './website-content';
 import type { RoomPhoto } from './hotel-facts';
 
@@ -11,7 +12,7 @@ const roomSchema=z.object({id:z.string().regex(/^[a-z0-9-]+$/),name:words,descri
 const seasonSchema=z.object({id:z.string().uuid().nullable(),from:z.string().date(),to:z.string().date(),dp:z.number().min(0).max(100000).nullable(),ais:z.number().min(0).max(100000),single:z.number().min(0).max(100000),sea:z.number().min(0).max(100000),family:z.number().min(0).max(100000),junior:z.number().min(0).max(100000),minimum:z.number().int().min(1).max(30),active:z.boolean()}).refine(value=>value.to>=value.from,{message:'End date must not be before start date'});
 const imageSchema=z.object({id:z.string().uuid(),alt:words,sortOrder:z.number().int().min(0).max(10000),active:z.boolean()});
 const photoSchema=z.object({id:z.string().uuid(),alt:words,sortOrder:z.number().int().min(0).max(10000)});
-const requestSchema=z.object({kind:z.enum(['booking','contact']),id:z.string().uuid(),status:z.enum(['pending','in_review','answered','closed']),adminNotes:z.string().max(5000)});
+const requestSchema=z.object({kind:z.enum(['booking','contact']),id:z.string().uuid(),status:z.enum(requestStatuses),adminNotes:z.string().max(5000)});
 const profileSchema=z.object({displayName:z.string().trim().min(1).max(120),jobTitle:z.string().trim().max(120),phone:z.string().trim().max(50)});
 const uploadSchema=z.object({target:z.enum(['site','room','profile']),targetId:z.string().max(100),slot:z.string().regex(/^[a-z0-9-]+$/).max(60),fileType:z.enum(['image/jpeg','image/png','image/webp']),base64:z.string().min(10).max(12_000_000),alt:words,sortOrder:z.number().int().min(0).max(10000),active:z.boolean()});
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { saveRequestStatus } from "@/lib/admin.functions";
+import { confirmBooking, saveRequestStatus } from "@/lib/admin.functions";
 import { requestStatuses } from "@/lib/request-status";
 import type { AdminData } from "@/lib/website-content";
 import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
@@ -47,7 +47,45 @@ function Review({ kind, item }: { kind: "booking" | "contact"; item: Item }) {
   );
 }
 
+function Confirm({ id, confirmed }: { id: string; confirmed: boolean }) {
+  const send = useServerFn(confirmBooking);
+  const { busy, save } = useSave();
+  return (
+    <form
+      className="flex flex-wrap items-end gap-3 rounded-lg bg-muted p-3"
+      onSubmit={(event) => {
+        const form = formValues(event);
+        if (!window.confirm("Email the confirmation and voucher to the guest now?")) return;
+        void save(
+          () => send({ data: { id, totalTnd: form.number("total"), note: form.text("message") } }),
+          "Confirmation and voucher sent",
+        );
+      }}
+    >
+      <Field label="Final accommodation total (TND)">
+        <input
+          name="total"
+          type="number"
+          min="0.001"
+          step="0.001"
+          required
+          className={inputClass}
+        />
+      </Field>
+      <div className="min-w-60 flex-1">
+        <Field label="Message to guest (optional)">
+          <input name="message" maxLength={1000} className={inputClass} />
+        </Field>
+      </div>
+      <Button type="submit" disabled={busy}>
+        {busy ? "Sending…" : confirmed ? "Resend voucher" : "Confirm booking"}
+      </Button>
+    </form>
+  );
+}
+
 const tones: Record<string, string> = {
+  confirmed: "bg-[#d8f2e3] text-[#10663a]",
   pending: "bg-[var(--accent)] text-[var(--gold)]",
   reviewed: "bg-[var(--secondary)] text-[var(--sea-deep)]",
   closed: "bg-muted text-muted-foreground",
@@ -73,8 +111,8 @@ export function Requests({ data }: { data: AdminData }) {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        No email is sent to guests or staff. Reply to guests from your own mailbox. Showing up to
-        the 200 most recent of each.
+        Guests are emailed when they send a booking request and when you confirm it. Staff get no
+        email alert. Showing up to the 200 most recent of each.
       </p>
       <Field label="Show">
         <select
@@ -90,7 +128,7 @@ export function Requests({ data }: { data: AdminData }) {
       <h2 className="text-2xl">Booking requests ({bookings.length})</h2>
       {bookings.map((b) => (
         <article key={b.id} className={cardClass}>
-          <Status value={b.status} />
+          <Status value={b.confirmed ? "confirmed" : b.status} />
           <h3 className="text-xl">
             {b.guestName} · NR-{b.id.slice(0, 8).toUpperCase()}
           </h3>
@@ -110,6 +148,7 @@ export function Requests({ data }: { data: AdminData }) {
           {b.extras && <p className="text-sm whitespace-pre-wrap">{b.extras}</p>}
           {b.promoCode && <p className="text-sm">Promotion code: {b.promoCode}</p>}
           <p className="text-xs text-muted-foreground">Received {received(b.createdAt)}</p>
+          <Confirm id={b.id} confirmed={Boolean(b.confirmed)} />
           <Review kind="booking" item={b} />
         </article>
       ))}

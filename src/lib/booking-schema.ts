@@ -22,7 +22,7 @@ export const bookingSchema = z.object({
  child_ages: z.array(z.number().int().min(0).max(17)).max(20),
  room_preference: z.string().trim().max(200), board_preference: z.enum(boardPlans),
  extras: z.string().trim().max(2000), promo_code: z.string().trim().max(50),
- phone: z.string().trim().max(50), country: z.string().trim().max(100),
+ phone: z.string().trim().max(50).regex(/^\+?[\d\s().-]*$/).refine(value => value.replace(/\D/g,'').length >= 6, 'Phone number required'), country: z.string().trim().max(100),
  display_currency: z.enum(['TND','EUR']),
 }).refine(d => d.arrival >= new Date().toISOString().slice(0,10), {path:['arrival'], message:'Arrival must not be in the past'})
 .refine(d => nightsBetween(d.arrival,d.departure) > 0, {path:['departure'],message:'Departure must be after arrival'});

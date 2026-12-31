@@ -7,8 +7,18 @@ export const submitBooking = createServerFn({ method: 'POST' })
   const { website: _honeypot, ...row } = data;
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const {error} = await supabaseAdmin.from('booking_requests').insert({...row,rate_currency:'TND'});
-  if(error && error.code !== '23505') return {ok:false,reference:'',error:'Unable to save. Please check your dates or try again in a minute.'};
-  return {ok:true,reference:`NR-${row.id.slice(0,8).toUpperCase()}`,error:''};
+  if(error && error.code !== '23505') return {ok:false,reference:'',emailed:false,error:'Unable to save. Please check your dates or try again in a minute.'};
+  const reference=`NR-${row.id.slice(0,8).toUpperCase()}`;
+  // A repeated submission (23505) already had its email.
+  let emailed=Boolean(error);
+  if(!error){
+   // The request is saved; an email problem must never turn that into a failure.
+   try{
+    const {emailBooking}=await import('./booking-email.server');
+    emailed=await emailBooking(row,reference);
+   }catch(mailError){console.error('Booking email failed',mailError);}
+  }
+  return {ok:true,reference,emailed,error:''};
  });
 export const submitContact = createServerFn({method:'POST'})
  .inputValidator((input:unknown) => contactSchema.parse(input))

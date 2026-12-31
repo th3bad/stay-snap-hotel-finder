@@ -13,7 +13,7 @@ export type AdminSeason = Season & {active:boolean};
 export type AdminProfile = {id:string;displayName:string;jobTitle:string;phone:string;avatarUrl:string;avatarPath:string|null};
 export type BookingRequest = {
  id:string;createdAt:string;arrival:string;departure:string;adults:number;childAges:number[];roomPreference:string;boardPreference:string;
- extras:string;promoCode:string;guestName:string;email:string;phone:string;country:string;language:string;displayCurrency:string;status:string;adminNotes:string;
+ extras:string;promoCode:string;guestName:string;email:string;phone:string;country:string;language:string;displayCurrency:string;status:string;adminNotes:string;confirmed?:boolean;
 };
 export type ContactSubmission = {
  id:string;createdAt:string;kind:string;guestName:string;email:string;message:string;language:string;status:string;adminNotes:string;

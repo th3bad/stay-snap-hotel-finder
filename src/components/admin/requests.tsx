@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { confirmBooking, saveRequestStatus } from "@/lib/admin.functions";
 import { requestStatuses } from "@/lib/request-status";
 import type { AdminData } from "@/lib/website-content";
+import { displayStatus, reference, whatsappLink } from "@/lib/admin-insights";
+import { downloadBookings, openVoucher, roomName } from "./booking-actions";
 import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
 
 type Item = { id: string; status: string; adminNotes: string };
@@ -54,11 +56,19 @@ function Confirm({ id, confirmed }: { id: string; confirmed: boolean }) {
     <form
       className="flex flex-wrap items-end gap-3 rounded-lg bg-muted p-3"
       onSubmit={(event) => {
+        const sendEmail =
+          (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") !== "no-email";
         const form = formValues(event);
-        if (!window.confirm("Email the confirmation and voucher to the guest now?")) return;
+        const question = sendEmail
+          ? "Email the confirmation and voucher to the guest now?"
+          : "Confirm without emailing? You will need to send the voucher to the guest yourself.";
+        if (!window.confirm(question)) return;
         void save(
-          () => send({ data: { id, totalTnd: form.number("total"), note: form.text("message") } }),
-          "Confirmation and voucher sent",
+          () =>
+            send({
+              data: { id, totalTnd: form.number("total"), note: form.text("message"), sendEmail },
+            }),
+          sendEmail ? "Confirmation and voucher sent" : "Confirmed without email",
         );
       }}
     >
@@ -77,8 +87,11 @@ function Confirm({ id, confirmed }: { id: string; confirmed: boolean }) {
           <input name="message" maxLength={1000} className={inputClass} />
         </Field>
       </div>
-      <Button type="submit" disabled={busy}>
-        {busy ? "Sending…" : confirmed ? "Resend voucher" : "Confirm booking"}
+      <Button type="submit" value="email" disabled={busy}>
+        {busy ? "Working…" : confirmed ? "Resend voucher" : "Confirm and email"}
+      </Button>
+      <Button type="submit" value="no-email" variant="outline" disabled={busy}>
+        Confirm without email
       </Button>
     </form>
   );
@@ -105,68 +118,140 @@ const received = (value: string) => new Date(value).toLocaleString("en-GB");
 
 export function Requests({ data }: { data: AdminData }) {
   const [status, setStatus] = useState("all");
-  const keep = (item: Item) => status === "all" || item.status === status;
-  const bookings = data.bookingRequests.filter(keep);
-  const enquiries = data.contactSubmissions.filter(keep);
+  const [kind, setKind] = useState<"bookings" | "enquiries">("bookings");
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const matches = (...values: string[]) => !query || values.join(" ").toLowerCase().includes(query);
+  const bookings = data.bookingRequests.filter(
+    (b) =>
+      (status === "all" || displayStatus(b) === status) &&
+      matches(b.guestName, b.email, b.phone, reference(b.id)),
+  );
+  const enquiries = data.contactSubmissions.filter(
+    (c) =>
+      (status === "all" || c.status === status) &&
+      matches(c.guestName, c.email, c.message, reference(c.id, "NE")),
+  );
+  const statuses =
+    kind === "bookings" ? ["all", "confirmed", ...requestStatuses] : ["all", ...requestStatuses];
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Guests are emailed when they send a booking request and when you confirm it. Staff get no
-        email alert. Showing up to the 200 most recent of each.
+        Showing up to the 200 most recent of each. This list refreshes every minute.
       </p>
-      <Field label="Show">
-        <select
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
-          className={`${inputClass} max-w-48`}
-        >
-          {["all", ...requestStatuses].map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-      </Field>
-      <h2 className="text-2xl">Booking requests ({bookings.length})</h2>
-      {bookings.map((b) => (
-        <article key={b.id} className={cardClass}>
-          <Status value={b.confirmed ? "confirmed" : b.status} />
-          <h3 className="text-xl">
-            {b.guestName} · NR-{b.id.slice(0, 8).toUpperCase()}
-          </h3>
-          <p className="text-sm">
-            {b.arrival} → {b.departure} · {b.adults} adults
-            {b.childAges.length > 0 && ` · children aged ${b.childAges.join(", ")}`} ·{" "}
-            {b.roomPreference || "no room preference"} · {b.boardPreference}
-          </p>
-          <p className="text-sm">
-            <a className="underline" href={`mailto:${b.email}`}>
-              {b.email}
-            </a>{" "}
-            {[b.phone, b.country, b.language.toUpperCase(), b.displayCurrency]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          {b.extras && <p className="text-sm whitespace-pre-wrap">{b.extras}</p>}
-          {b.promoCode && <p className="text-sm">Promotion code: {b.promoCode}</p>}
-          <p className="text-xs text-muted-foreground">Received {received(b.createdAt)}</p>
-          <Confirm id={b.id} confirmed={Boolean(b.confirmed)} />
-          <Review kind="booking" item={b} />
-        </article>
-      ))}
-      <h2 className="text-2xl">Enquiries ({enquiries.length})</h2>
-      {enquiries.map((c) => (
-        <article key={c.id} className={cardClass}>
-          <Status value={c.status} />
-          <h3 className="text-xl">
-            {c.guestName} · {c.kind}
-          </h3>
-          <a className="text-sm underline" href={`mailto:${c.email}`}>
-            {c.email}
-          </a>
-          <p className="text-sm whitespace-pre-wrap">{c.message}</p>
-          <p className="text-xs text-muted-foreground">Received {received(c.createdAt)}</p>
-          <Review kind="contact" item={c} />
-        </article>
-      ))}
+      <div className="flex gap-2">
+        {(["bookings", "enquiries"] as const).map((value) => (
+          <Button
+            key={value}
+            variant={kind === value ? "default" : "outline"}
+            aria-pressed={kind === value}
+            onClick={() => {
+              setKind(value);
+              setStatus("all");
+            }}
+          >
+            {value === "bookings"
+              ? `Bookings (${data.bookingRequests.length})`
+              : `Enquiries (${data.contactSubmissions.length})`}
+          </Button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-60 flex-1">
+          <Field label="Search name, email, phone or reference">
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className={inputClass}
+            />
+          </Field>
+        </div>
+        <Field label="Status">
+          <select
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+            className={inputClass}
+          >
+            {statuses.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+        </Field>
+        {kind === "bookings" && (
+          <Button
+            variant="outline"
+            disabled={bookings.length === 0}
+            onClick={() => downloadBookings(data, bookings)}
+          >
+            Export to Excel (CSV)
+          </Button>
+        )}
+      </div>
+      {(kind === "bookings" ? bookings : enquiries).length === 0 && (
+        <p className="text-sm">Nothing matches. Clear the search or choose another status.</p>
+      )}
+      {kind === "bookings" &&
+        bookings.map((b) => {
+          const whatsapp = whatsappLink(b.phone);
+          return (
+            <article key={b.id} className={cardClass}>
+              <Status value={displayStatus(b)} />
+              <h3 className="text-xl">
+                {b.guestName} · {reference(b.id)}
+              </h3>
+              <p className="text-sm">
+                {b.arrival} → {b.departure} · {b.adults} adults
+                {b.childAges.length > 0 && ` · children aged ${b.childAges.join(", ")}`} ·{" "}
+                {roomName(data, b.roomPreference)} · {b.boardPreference}
+              </p>
+              <p className="text-sm">
+                <a className="underline" href={`mailto:${b.email}`}>
+                  {b.email}
+                </a>{" "}
+                {[b.phone, b.country, b.language.toUpperCase(), b.displayCurrency]
+                  .filter(Boolean)
+                  .join(" · ")}
+                {whatsapp && (
+                  <>
+                    {" · "}
+                    <a className="underline" href={whatsapp} target="_blank" rel="noreferrer">
+                      WhatsApp
+                    </a>
+                  </>
+                )}
+              </p>
+              {b.extras && <p className="text-sm whitespace-pre-wrap">{b.extras}</p>}
+              {b.promoCode && <p className="text-sm">Promotion code: {b.promoCode}</p>}
+              <p className="text-xs text-muted-foreground">Received {received(b.createdAt)}</p>
+              {b.emailError && (
+                <p className="text-sm text-destructive">Last email failed: {b.emailError}</p>
+              )}
+              {b.confirmed && (
+                <Button variant="outline" onClick={() => openVoucher(data, b)}>
+                  Print voucher
+                </Button>
+              )}
+              <Confirm id={b.id} confirmed={Boolean(b.confirmed)} />
+              <Review kind="booking" item={b} />
+            </article>
+          );
+        })}
+      {kind === "enquiries" &&
+        enquiries.map((c) => (
+          <article key={c.id} className={cardClass}>
+            <Status value={c.status} />
+            <h3 className="text-xl">
+              {c.guestName} · {c.kind}
+            </h3>
+            <a className="text-sm underline" href={`mailto:${c.email}`}>
+              {c.email}
+            </a>
+            <p className="text-sm whitespace-pre-wrap">{c.message}</p>
+            <p className="text-xs text-muted-foreground">Received {received(c.createdAt)}</p>
+            <Review kind="contact" item={c} />
+          </article>
+        ))}
     </div>
   );
 }

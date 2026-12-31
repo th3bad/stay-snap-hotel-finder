@@ -5,6 +5,9 @@ import {
   BedDouble,
   CalendarRange,
   History,
+  LayoutDashboard,
+  Luggage,
+  RefreshCw,
   Images as ImagesIcon,
   Inbox,
   UserRound,
@@ -12,6 +15,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
+import { Arrivals } from "@/components/admin/arrivals";
+import { Overview } from "@/components/admin/overview";
+import { displayStatus } from "@/lib/admin-insights";
 import { Activity, Profile } from "@/components/admin/account";
 import { Images } from "@/components/admin/images";
 import { Rates } from "@/components/admin/rates";
@@ -35,6 +41,7 @@ export const Route = createFileRoute("/admin")({
 
 const tabs = [
   ["requests", "Requests", Requests, Inbox],
+  ["arrivals", "Arrivals", Arrivals, Luggage],
   ["rooms", "Rooms", Rooms, BedDouble],
   ["rates", "Rates", Rates, CalendarRange],
   ["images", "Website photos", Images, ImagesIcon],
@@ -108,7 +115,17 @@ function SignIn() {
 }
 
 function Dashboard() {
-  const { data, error, refetch } = useQuery({ ...adminDataQueryOptions, retry: false });
+  const [tab, setTab] = useState("overview");
+  const { data, error, refetch, isFetching } = useQuery({
+    ...adminDataQueryOptions,
+    retry: false,
+    refetchInterval: 60_000,
+  });
+  const waiting = data?.bookingRequests.filter((b) => displayStatus(b) === "pending").length ?? 0;
+  useEffect(() => {
+    // New requests show in the browser tab even while staff work elsewhere.
+    document.title = `${waiting ? `(${waiting}) ` : ""}Staff dashboard | Nahrawess Resort`;
+  }, [waiting]);
   if (!data)
     return error ? (
       <div role="alert" className="space-y-3">
@@ -120,45 +137,50 @@ function Dashboard() {
     ) : (
       <p>Loading…</p>
     );
-  const pending = (items: { status: string }[]) =>
-    items.filter((item) => item.status === "pending").length;
-  const summary = [
-    ["Bookings waiting", pending(data.bookingRequests), "bg-[var(--accent)]"],
-    ["Enquiries waiting", pending(data.contactSubmissions), "bg-[var(--secondary)]"],
-    ["Rooms on website", data.rooms.filter((room) => room.active).length, "bg-card"],
-    ["Published seasons", data.seasons.filter((season) => season.active).length, "bg-card"],
-  ] as const;
+  const trigger =
+    "justify-start gap-2 px-3 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground";
   return (
-    <div className="space-y-6">
-      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {summary.map(([label, value, tone]) => (
-          <div key={label} className={`rounded-xl border border-border p-5 ${tone}`}>
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="mt-1 font-display text-4xl font-semibold">{value}</dd>
-          </div>
+    <Tabs
+      value={tab}
+      onValueChange={setTab}
+      className="gap-6 md:grid md:grid-cols-[13rem_minmax(0,1fr)]"
+    >
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-card p-2 md:sticky md:top-4 md:flex-col md:items-stretch md:self-start">
+        <TabsTrigger value="overview" className={trigger}>
+          <LayoutDashboard size={16} />
+          Overview
+        </TabsTrigger>
+        {tabs.map(([id, label, , Icon]) => (
+          <TabsTrigger key={id} value={id} className={trigger}>
+            <Icon size={16} />
+            {label}
+            {id === "requests" && waiting > 0 && (
+              <span className="ms-auto rounded-full bg-[var(--brand-gold)] px-2 text-xs text-[var(--sea-deep)]">
+                {waiting}
+              </span>
+            )}
+          </TabsTrigger>
         ))}
-      </dl>
-      <Tabs defaultValue="requests" className="gap-6 md:grid md:grid-cols-[13rem_minmax(0,1fr)]">
-        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-card p-2 md:sticky md:top-4 md:flex-col md:items-stretch md:self-start">
-          {tabs.map(([id, label, , Icon]) => (
-            <TabsTrigger
-              key={id}
-              value={id}
-              className="justify-start gap-2 px-3 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-            >
-              <Icon size={16} />
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        <div className="min-w-0">
-          {tabs.map(([id, , Panel]) => (
-            <TabsContent key={id} value={id} className="mt-4 md:mt-0">
-              <Panel data={data} />
-            </TabsContent>
-          ))}
-        </div>
-      </Tabs>
-    </div>
+        <Button variant="ghost" disabled={isFetching} onClick={() => void refetch()}>
+          <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
+          Refresh
+        </Button>
+      </TabsList>
+      <div className="min-w-0">
+        {error && (
+          <p role="alert" className="mb-3 text-destructive">
+            Could not refresh: {error.message}
+          </p>
+        )}
+        <TabsContent value="overview" className="mt-4 md:mt-0">
+          <Overview data={data} open={setTab} />
+        </TabsContent>
+        {tabs.map(([id, , Panel]) => (
+          <TabsContent key={id} value={id} className="mt-4 md:mt-0">
+            <Panel data={data} />
+          </TabsContent>
+        ))}
+      </div>
+    </Tabs>
   );
 }

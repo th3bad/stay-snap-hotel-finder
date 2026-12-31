@@ -1,0 +1,64 @@
+/** Read-only calculations behind the staff dashboard. */
+import type { AdminData, BookingRequest } from "./website-content";
+
+export const reference = (id: string, prefix = "NR") => `${prefix}-${id.slice(0, 8).toUpperCase()}`;
+
+export function displayStatus(booking: BookingRequest) {
+  if (booking.status === "closed") return "closed";
+  return booking.confirmed ? "confirmed" : booking.status;
+}
+
+/** Local calendar date, as the front desk sees it. */
+export function localDate(now = new Date(), addDays = 0) {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + addDays);
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
+}
+
+export function upcomingArrivals(bookings: BookingRequest[], from: string, to = "9999-12-31") {
+  return bookings
+    .filter((b) => displayStatus(b) === "confirmed" && b.arrival >= from && b.arrival <= to)
+    .sort((a, b) => a.arrival.localeCompare(b.arrival));
+}
+
+export function attentionItems(data: AdminData, today: string, inNinetyDays: string) {
+  const items: string[] = [];
+  const overdue = data.bookingRequests.filter(
+    (b) => displayStatus(b) === "pending" && b.arrival < today,
+  ).length;
+  if (overdue) items.push(`${overdue} unanswered booking request(s) have a past arrival date.`);
+  const lastNight = data.seasons
+    .filter((s) => s.active)
+    .map((s) => s.to)
+    .sort()
+    .at(-1);
+  if (!lastNight || lastNight < today) items.push("No current rates are published.");
+  else if (lastNight < inNinetyDays)
+    items.push(`Published rates end on ${lastNight}. Add the next season under Rates.`);
+  const noPhotos = data.rooms.filter((r) => r.active && r.photos.length === 0);
+  if (noPhotos.length)
+    items.push(`Rooms without photos: ${noPhotos.map((r) => r.name[0]).join(", ")}.`);
+  if (data.eurRate === null) items.push("No EUR exchange rate set, so guests see TND only.");
+  return items;
+}
+
+/** CSV for Excel. Cells that a spreadsheet would run as a formula are prefixed with a quote. */
+export function toCsv(rows: (string | number)[][]) {
+  return rows
+    .map((row) =>
+      row
+        .map((value) => {
+          let text = String(value);
+          if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+          return `"${text.replaceAll('"', '""')}"`;
+        })
+        .join(","),
+    )
+    .join("\r\n");
+}
+
+export function whatsappLink(phone: string) {
+  let digits = phone.replace(/\D/g, "").replace(/^00/, "");
+  if (digits.length === 8) digits = `216${digits}`; // Tunisian number without country code
+  return digits.length >= 10 ? `https://wa.me/${digits}` : null;
+}

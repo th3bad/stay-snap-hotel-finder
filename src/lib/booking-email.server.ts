@@ -78,5 +78,16 @@ export async function emailBooking(row: BookingRow, reference: string) {
     confirmed: false,
     totalTnd: await estimate(row),
   });
-  return sendEmail(row.email, message.subject, message.html);
+  const failure = await sendEmail(row.email, message.subject, message.html);
+  if (failure) {
+    // Shown under Activity in the dashboard. There is no signed-in actor for a guest request.
+    await supabaseAdmin.from("admin_activity").insert({
+      actor_id: "00000000-0000-0000-0000-000000000000",
+      action: "email_failed",
+      entity_type: "booking_requests",
+      entity_id: row.id,
+      summary: { reason: failure },
+    });
+  }
+  return !failure;
 }

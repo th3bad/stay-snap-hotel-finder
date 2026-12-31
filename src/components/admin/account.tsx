@@ -88,6 +88,7 @@ export function Activity({ data }: { data: AdminData }) {
           {new Date(entry.createdAt).toLocaleString("en-GB")} · {entry.action}{" "}
           {entry.entityType.replaceAll("_", " ")} ·{" "}
           {String(entry.summary["name"] ?? entry.entityId)}
+          {entry.summary["reason"] && <p className="text-destructive">{entry.summary["reason"]}</p>}
         </li>
       ))}
     </ul>

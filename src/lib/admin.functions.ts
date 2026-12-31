@@ -71,7 +71,8 @@ export const confirmBooking=createServerFn({method:'POST'}).middleware([requireS
  const booking=await toEmailBooking(row,`NR-${row.id.slice(0,8).toUpperCase()}`);
  const message=bookingEmail(booking,{confirmed:true,totalTnd:data.totalTnd,note:data.note});
  // Send first: a booking is only marked confirmed once the guest has the voucher.
- if(!(await sendEmail(row.email,message.subject,message.html)))throw new Error('The email could not be sent, so the booking was not marked confirmed. Check the Gmail connection in Lovable.');
+ const failure=await sendEmail(row.email,message.subject,message.html);
+ if(failure){await recordActivity(context.supabase,context.userId,'email_failed','booking_requests',data.id,{reason:failure});throw new Error(`Booking not confirmed, the email was not sent. ${failure}`);}
  const {error:updateError}=await context.supabase.from('booking_requests').update({status:'reviewed'}).eq('id',data.id);if(updateError)throw updateError;
  await recordActivity(context.supabase,context.userId,'confirmed','booking_requests',data.id,{totalTnd:data.totalTnd});return {ok:true};
 });

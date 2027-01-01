@@ -4,6 +4,9 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { assertAdmin, recordActivity } from './admin.server';
 import { requestStatuses } from './request-status';
+import { settingsSchema } from './settings';
+import { paymentMethods } from './accounting';
+import type { Json } from '@/integrations/supabase/types';
 import type { AdminData, SiteImage } from './website-content';
 import type { RoomPhoto } from './hotel-facts';
 
@@ -21,7 +24,7 @@ export const getAdminData=createServerFn({method:'GET'}).middleware([requireSupa
  const [roomsResult,photosResult,ratesResult,imagesResult,bookingsResult,contactsResult,activityResult,profileResult,exchangeResult]=await Promise.all([
   context.supabase.from('room_types').select('*').order('sort_order'),context.supabase.from('room_photos').select('*').order('sort_order'),
   context.supabase.from('seasonal_rates').select('*').order('starts_on'),context.supabase.from('site_images').select('*').order('sort_order'),
-  context.supabase.from('booking_requests').select('*').order('created_at',{ascending:false}).limit(200),context.supabase.from('contact_submissions').select('*').order('created_at',{ascending:false}).limit(200),
+  context.supabase.from('booking_requests').select('*').order('created_at',{ascending:false}).limit(1000),context.supabase.from('contact_submissions').select('*').order('created_at',{ascending:false}).limit(200),
   context.supabase.from('admin_activity').select('*').order('created_at',{ascending:false}).limit(100),context.supabase.from('profiles').select('*').eq('id',context.userId).maybeSingle(),
   context.supabase.from('exchange_rates').select('*').eq('currency','EUR').maybeSingle(),
  ]);
@@ -29,6 +32,8 @@ export const getAdminData=createServerFn({method:'GET'}).middleware([requireSupa
  // Newest first: the first confirmation holds the agreed total, the first event says whether email still fails.
  const confirmed=new Map<string,number|null>();const emailErrors=new Map<string,string|null>();
  for(const event of eventsResult.data??[]){const summary=(event.summary??{}) as {totalTnd?:number;reason?:string;emailed?:boolean};if(event.action==='confirmed'&&!confirmed.has(event.entity_id))confirmed.set(event.entity_id,summary.totalTnd??null);if(!emailErrors.has(event.entity_id))emailErrors.set(event.entity_id,event.action==='email_failed'?(summary.reason??'unknown reason'):summary.emailed===false?(emailErrors.get(event.entity_id)??null):null);}
+ const {loadSettings,loadPayments}=await import('./settings.server');
+ const [settings,payments]=await Promise.all([loadSettings(context.supabase),loadPayments(context.supabase)]);
  const error=[roomsResult.error,photosResult.error,ratesResult.error,imagesResult.error,bookingsResult.error,contactsResult.error,activityResult.error,profileResult.error,exchangeResult.error].find(Boolean);if(error)throw error;
  const paths=[...(photosResult.data??[]).map(p=>p.storage_path),...(imagesResult.data??[]).map(i=>i.storage_path),profileResult.data?.avatar_path].filter((p):p is string=>Boolean(p));
  const signed=new Map<string,string>();if(paths.length){const {data,error:signError}=await context.supabase.storage.from('website-images').createSignedUrls(paths,86400);if(signError)throw signError;for(const item of data??[])if(item.path&&item.signedUrl)signed.set(item.path,item.signedUrl);}
@@ -39,9 +44,9 @@ export const getAdminData=createServerFn({method:'GET'}).middleware([requireSupa
   seasons:(ratesResult.data??[]).map(rate=>({id:rate.id,from:rate.starts_on,to:rate.ends_on,dp:rate.dp===null?null:Number(rate.dp),ais:Number(rate.ais),single:Number(rate.single_supplement),sea:Number(rate.sea_supplement),family:Number(rate.family_supplement),junior:Number(rate.junior_supplement),minimum:rate.minimum_nights,active:rate.active})),images,
   bookingRequests:(bookingsResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,arrival:row.arrival,departure:row.departure,adults:row.adults,childAges:row.child_ages,roomPreference:row.room_preference,boardPreference:row.board_preference,extras:row.extras,promoCode:row.promo_code,guestName:row.guest_name,email:row.email,phone:row.phone,country:row.country,language:row.language,displayCurrency:row.display_currency,status:row.status,adminNotes:row.admin_notes,confirmed:confirmed.has(row.id),confirmedTotal:confirmed.get(row.id)??null,emailError:emailErrors.get(row.id)??null})),
   contactSubmissions:(contactsResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,kind:row.kind,guestName:row.guest_name,email:row.email,message:row.message,language:row.language,status:row.status,adminNotes:row.admin_notes})),
-  activity:(activityResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,action:row.action,entityType:row.entity_type,entityId:row.entity_id,summary:typeof row.summary==='object'&&row.summary!==null&&!Array.isArray(row.summary)?row.summary as Record<string,string|number|boolean|null>:{}})),
+  activity:(activityResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,action:row.action,entityType:row.entity_type,entityId:row.entity_id,summary:row.action!=='settings_saved'&&typeof row.summary==='object'&&row.summary!==null&&!Array.isArray(row.summary)?row.summary as Record<string,string|number|boolean|null>:{}})),
   profile:profileResult.data?{id:profileResult.data.id,displayName:profileResult.data.display_name,jobTitle:profileResult.data.job_title,phone:profileResult.data.phone,avatarUrl:profileResult.data.avatar_path?(signed.get(profileResult.data.avatar_path)??profileResult.data.avatar_url):profileResult.data.avatar_url,avatarPath:profileResult.data.avatar_path}:null,
-  eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):null,adminEmail:typeof context.claims.email==='string'?context.claims.email:'',
+  settings,payments,eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):null,adminEmail:typeof context.claims.email==='string'?context.claims.email:'',
  };
 });
 
@@ -79,6 +84,22 @@ export const confirmBooking=createServerFn({method:'POST'}).middleware([requireS
  }
  const {error:updateError}=await context.supabase.from('booking_requests').update({status:'reviewed'}).eq('id',data.id);if(updateError)throw updateError;
  await recordActivity(context.supabase,context.userId,'confirmed','booking_requests',data.id,{totalTnd:data.totalTnd,emailed:data.sendEmail});return {ok:true};
+});
+export const saveSettings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({section:z.enum(['stopSales','offers','site']),value:z.unknown()}).parse(input)).handler(async ({data,context})=>{
+ await assertAdmin(context.supabase,context.userId);
+ const {loadSettings}=await import('./settings.server');
+ // Merge one section into the latest version so screens do not overwrite each other.
+ const next=settingsSchema.parse({...(await loadSettings(context.supabase)),[data.section]:data.value});
+ await recordActivity(context.supabase,context.userId,'settings_saved','hotel_settings',data.section,next as unknown as Record<string,Json>);return {ok:true};
+});
+export const recordPayment=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({bookingId:z.string().uuid(),amount:z.number().min(-1_000_000).max(1_000_000).refine(v=>v!==0),method:z.enum(paymentMethods),paidOn:z.string().date(),note:z.string().trim().max(300)}).parse(input)).handler(async ({data,context})=>{
+ await assertAdmin(context.supabase,context.userId);const {bookingId,...payment}=data;
+ await recordActivity(context.supabase,context.userId,'payment','booking_requests',bookingId,payment);return {ok:true};
+});
+export const voidPayment=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({id:z.string().uuid()}).parse(input)).handler(async ({data,context})=>{
+ await assertAdmin(context.supabase,context.userId);
+ // Payments are never deleted: a void entry keeps the trail.
+ await recordActivity(context.supabase,context.userId,'payment_void','payment',data.id);return {ok:true};
 });
 export const uploadAdminImage=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>uploadSchema.parse(input)).handler(async ({data,context})=>{
  await assertAdmin(context.supabase,context.userId);const bytes=Buffer.from(data.base64,'base64');if(bytes.length===0||bytes.length>8*1024*1024)throw new Error('Image must be smaller than 8 MB');const extension=data.fileType==='image/png'?'png':data.fileType==='image/webp'?'webp':'jpg';const path=`${data.target}/${crypto.randomUUID()}.${extension}`;

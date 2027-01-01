@@ -35,7 +35,11 @@ export const getPublicWebsiteContent = createServerFn({method:'GET'}).handler(as
    photos:(photosResult.data??[]).filter(photo=>photo.room_id===room.id).map((photo):RoomPhoto=>({id:photo.id,src:photoUrl(photo),alt:[photo.alt_en,photo.alt_fr,photo.alt_ar]})),
   }));
   const images:SiteImage[]=(imagesResult.data??[]).map(image=>({id:image.id,slot:image.slot,url:photoUrl(image),storagePath:image.storage_path,alt:[image.alt_en,image.alt_fr,image.alt_ar],sortOrder:image.sort_order,active:image.active}));
-  return {ok:true,rooms,images,eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):null,seasons:(ratesResult.data??[]).map(rate=>({
+  // Staff notes on stop sales stay private.
+  const {loadSettings}=await import('./settings.server');
+  const saved=await loadSettings();
+  const settings={...saved,stopSales:saved.stopSales.map(sale=>({...sale,note:''}))};
+  return {ok:true,settings,rooms,images,eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):null,seasons:(ratesResult.data??[]).map(rate=>({
    id:rate.id,from:rate.starts_on,to:rate.ends_on,dp:rate.dp===null?null:Number(rate.dp),ais:Number(rate.ais),single:Number(rate.single_supplement),
    sea:Number(rate.sea_supplement),family:Number(rate.family_supplement),junior:Number(rate.junior_supplement),minimum:rate.minimum_nights,
   }))};

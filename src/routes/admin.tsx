@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  BadgePercent,
+  Ban,
   BedDouble,
   CalendarRange,
+  Calculator,
+  Globe,
   History,
   LayoutDashboard,
   Luggage,
@@ -23,6 +27,10 @@ import { Images } from "@/components/admin/images";
 import { Rates } from "@/components/admin/rates";
 import { Requests } from "@/components/admin/requests";
 import { Rooms } from "@/components/admin/rooms";
+import { Accounting } from "@/components/admin/accounting";
+import { Offers } from "@/components/admin/offers";
+import { StopSales } from "@/components/admin/stop-sales";
+import { Website } from "@/components/admin/website";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { adminDataQueryOptions } from "@/lib/admin.functions";
@@ -44,6 +52,10 @@ const tabs = [
   ["arrivals", "Arrivals", Arrivals, Luggage],
   ["rooms", "Rooms", Rooms, BedDouble],
   ["rates", "Rates", Rates, CalendarRange],
+  ["stop-sales", "Stop sales", StopSales, Ban],
+  ["offers", "Special offers", Offers, BadgePercent],
+  ["accounting", "Accounting", Accounting, Calculator],
+  ["website", "Website", Website, Globe],
   ["images", "Website photos", Images, ImagesIcon],
   ["profile", "Profile", Profile, UserRound],
   ["activity", "Activity", Activity, History],

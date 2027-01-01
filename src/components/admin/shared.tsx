@@ -39,6 +39,7 @@ export function formValues(event: FormEvent<HTMLFormElement>) {
     text,
     number: (name: string) => Number(text(name)),
     checked: (name: string) => data.get(name) === "on",
+    list: (name: string) => data.getAll(name).map(String),
     words: (name: string) => ({
       en: text(`${name}_en`),
       fr: text(`${name}_fr`),
@@ -65,6 +66,7 @@ export function Trilingual(props: {
   label: string;
   value?: Words | undefined;
   long?: boolean;
+  optional?: boolean;
 }) {
   return (
     <div className="grid gap-3 md:grid-cols-3">
@@ -72,7 +74,7 @@ export function Trilingual(props: {
         const common = {
           name: `${props.name}_${language}`,
           defaultValue: props.value?.[index] ?? "",
-          required: true,
+          required: !props.optional,
           dir: language === "ar" ? "rtl" : "ltr",
           className: inputClass,
         };
@@ -100,4 +102,30 @@ export async function readImage(file: File) {
     reader.readAsDataURL(file);
   });
   return { fileType, base64: dataUrl.slice(dataUrl.indexOf(",") + 1) };
+}
+
+export function Checks(props: {
+  name: string;
+  legend: string;
+  options: readonly (readonly [string, string])[];
+  selected?: readonly string[] | undefined;
+}) {
+  return (
+    <fieldset className="space-y-1">
+      <legend className="text-xs font-medium text-muted-foreground">{props.legend}</legend>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {props.options.map(([value, label]) => (
+          <label key={value} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name={props.name}
+              value={value}
+              defaultChecked={props.selected?.includes(value) ?? false}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }

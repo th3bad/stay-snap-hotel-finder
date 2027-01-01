@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { bookingEmail, type EmailBooking } from "./booking-email";
 import { sendEmail } from "./email.server";
+import { loadSettings } from "./settings.server";
 import { stayEstimate, type Board, type Season } from "./seasonal-pricing";
 
 // The public form can name any recipient, so cap what it can send from the hotel's mailbox.
@@ -64,6 +65,7 @@ async function estimate(row: BookingRow): Promise<number | null> {
     row.room_preference,
     row.board_preference as Board,
     seasons,
+    (await loadSettings()).offers,
   );
   return result && "total" in result ? result.total : null;
 }

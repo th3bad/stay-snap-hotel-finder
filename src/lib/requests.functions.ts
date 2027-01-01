@@ -1,11 +1,17 @@
 import { createServerFn } from '@tanstack/react-start';
 import { bookingSchema, contactSchema } from './booking-schema';
+import { stoppedBy } from './settings';
 // Public submission actions: validated insert-only operations, never reads of guest data.
 export const submitBooking = createServerFn({ method: 'POST' })
  .inputValidator((input: unknown) => bookingSchema.parse(input))
  .handler(async ({data}) => {
   const { website: _honeypot, ...row } = data;
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  // Closed dates are enforced here, whatever the browser showed.
+  const {loadSettings}=await import('./settings.server');
+  const settings=await loadSettings();
+  if(!settings.site.bookingOpen||stoppedBy(settings.stopSales,row.room_preference,row.arrival,row.departure))
+   return {ok:false,reference:'',emailed:false,error:'closed'};
   const {error} = await supabaseAdmin.from('booking_requests').insert({...row,rate_currency:'TND'});
   if(error && error.code !== '23505') return {ok:false,reference:'',emailed:false,error:'Unable to save. Please check your dates or try again in a minute.'};
   const reference=`NR-${row.id.slice(0,8).toUpperCase()}`;

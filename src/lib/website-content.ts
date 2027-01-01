@@ -1,12 +1,14 @@
 import type { Words } from '@/components/hotel/context';
 import type { RoomType } from './hotel-facts';
 import type { Season } from './seasonal-pricing';
+import { defaultSettings, type HotelSettings } from './settings';
+import type { Payment } from './accounting';
 
 export type SiteImage = {
  id:string;slot:string;url:string;storagePath:string|null;alt:Words;sortOrder:number;active:boolean;
 };
 export type PublicWebsiteContent = {
- ok:boolean;rooms:RoomType[];seasons:Season[];images:SiteImage[];eurRate:number|null;
+ ok:boolean;rooms:RoomType[];seasons:Season[];images:SiteImage[];eurRate:number|null;settings:HotelSettings;
 };
 export type AdminRoom = RoomType & {active:boolean;sortOrder:number};
 export type AdminSeason = Season & {active:boolean};
@@ -21,6 +23,6 @@ export type ContactSubmission = {
 export type ActivityEntry = {id:string;createdAt:string;action:string;entityType:string;entityId:string;summary:Record<string,string|number|boolean|null>};
 export type AdminData = {
  rooms:AdminRoom[];seasons:AdminSeason[];images:SiteImage[];bookingRequests:BookingRequest[];contactSubmissions:ContactSubmission[];
- activity:ActivityEntry[];profile:AdminProfile|null;eurRate:number|null;adminEmail:string;
+ activity:ActivityEntry[];settings:HotelSettings;payments:Payment[];profile:AdminProfile|null;eurRate:number|null;adminEmail:string;
 };
-export const emptyPublicContent:PublicWebsiteContent={ok:false,rooms:[],seasons:[],images:[],eurRate:null};
+export const emptyPublicContent:PublicWebsiteContent={ok:false,rooms:[],seasons:[],images:[],eurRate:null,settings:defaultSettings};

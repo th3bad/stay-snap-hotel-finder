@@ -3,7 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { confirmBooking, saveRequestStatus } from "@/lib/admin.functions";
 import { requestStatuses } from "@/lib/request-status";
-import type { AdminData } from "@/lib/website-content";
+import { stayEstimate, type Board } from "@/lib/seasonal-pricing";
+import type { AdminData, BookingRequest } from "@/lib/website-content";
 import { displayStatus, reference, whatsappLink } from "@/lib/admin-insights";
 import { downloadBookings, openVoucher, roomName } from "./booking-actions";
 import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
@@ -49,7 +50,27 @@ function Review({ kind, item }: { kind: "booking" | "contact"; item: Item }) {
   );
 }
 
-function Confirm({ id, confirmed }: { id: string; confirmed: boolean }) {
+/** The published price for the stay, with any offer that ran when the guest sent the request. */
+function websiteEstimate(data: AdminData, b: BookingRequest) {
+  const result = stayEstimate(
+    b.arrival,
+    b.departure,
+    b.adults,
+    b.childAges.length,
+    b.roomPreference,
+    b.boardPreference as Board,
+    data.seasons.filter((s) => s.active),
+    data.settings.offers,
+    b.createdAt.slice(0, 10),
+  );
+  return result && "total" in result && result.total !== undefined
+    ? { total: result.total, offer: result.offer, discount: result.discount ?? 0 }
+    : null;
+}
+
+function Confirm({ data, booking }: { data: AdminData; booking: BookingRequest }) {
+  const { id, confirmed, confirmedTotal } = booking;
+  const estimate = websiteEstimate(data, booking);
   const send = useServerFn(confirmBooking);
   const { busy, save } = useSave();
   return (
@@ -79,6 +100,7 @@ function Confirm({ id, confirmed }: { id: string; confirmed: boolean }) {
           min="0.001"
           step="0.001"
           required
+          defaultValue={confirmedTotal ?? estimate?.total ?? ""}
           className={inputClass}
         />
       </Field>
@@ -93,6 +115,15 @@ function Confirm({ id, confirmed }: { id: string; confirmed: boolean }) {
       <Button type="submit" value="no-email" variant="outline" disabled={busy}>
         Confirm without email
       </Button>
+      <p className="w-full text-xs text-muted-foreground">
+        {estimate
+          ? `Website estimate: ${estimate.total.toFixed(3)} TND${
+              estimate.offer
+                ? `, including ${estimate.offer.name.en} (−${estimate.discount.toFixed(3)} TND)`
+                : ""
+            }. Check it before you confirm.`
+          : "No automatic estimate for this room and party. Enter the quoted total."}
+      </p>
     </form>
   );
 }
@@ -137,7 +168,7 @@ export function Requests({ data }: { data: AdminData }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Showing up to the 200 most recent of each. This list refreshes every minute.
+        Showing your most recent requests. This list refreshes every minute.
       </p>
       <div className="flex gap-2">
         {(["bookings", "enquiries"] as const).map((value) => (
@@ -232,7 +263,7 @@ export function Requests({ data }: { data: AdminData }) {
                   Print voucher
                 </Button>
               )}
-              <Confirm id={b.id} confirmed={Boolean(b.confirmed)} />
+              <Confirm data={data} booking={b} />
               <Review kind="booking" item={b} />
             </article>
           );

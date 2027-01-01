@@ -252,3 +252,7 @@
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation:none!important; transition:none!important; } }
 /* After the base .gallery-trigger rule so the arch wins. */
 .gallery-trigger.experience-photo { border-radius:999px 999px 24px 24px; }
+
+.announcement { background:var(--brand-gold); color:var(--sea-deep); text-align:center; padding:8px 5%; font-size:14px; font-weight:600; }
+.offer-line { color:var(--turquoise); font-weight:700; }
+.offer-card { border-color:var(--turquoise); background:var(--secondary); }

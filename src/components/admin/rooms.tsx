@@ -1,6 +1,13 @@
+import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { removeRoomPhoto, saveRoom, saveRoomPhoto, uploadAdminImage } from "@/lib/admin.functions";
+import {
+  removeRoomPhoto,
+  saveRoom,
+  saveRoomPhoto,
+  saveSettings,
+  uploadAdminImage,
+} from "@/lib/admin.functions";
 import type { AdminData, AdminRoom } from "@/lib/website-content";
 import type { RoomPhoto } from "@/lib/hotel-facts";
 import {
@@ -168,22 +175,84 @@ function AddPhoto({ room }: { room: AdminRoom }) {
   );
 }
 
-export function Rooms({ data }: { data: AdminData }) {
+/** How many physical rooms the hotel has of this type. Used for occupancy only. */
+function Count({ data, room }: { data: AdminData; room: AdminRoom }) {
+  const send = useServerFn(saveSettings);
+  const { busy, save } = useSave();
   return (
-    <div className="space-y-3">
-      {data.rooms.map((room) => (
-        <details key={room.id} className={cardClass}>
-          <summary className="cursor-pointer">
-            {room.name[0]} · {room.photos.length} photos{room.active ? "" : " · hidden"}
-          </summary>
+    <form
+      className="flex items-end gap-2"
+      onSubmit={(event) => {
+        const form = formValues(event);
+        void save(() =>
+          send({
+            data: {
+              section: "inventory",
+              value: { ...data.settings.inventory, [room.id]: form.number("count") },
+            },
+          }),
+        );
+      }}
+    >
+      <Field label="Number of rooms">
+        <input
+          name="count"
+          type="number"
+          min={0}
+          max={500}
+          required
+          defaultValue={data.settings.inventory[room.id] ?? ""}
+          className={inputClass}
+        />
+      </Field>
+      <Button type="submit" variant="outline" disabled={busy}>
+        Save
+      </Button>
+    </form>
+  );
+}
+
+export function Rooms({ data }: { data: AdminData }) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const room = data.rooms.find((r) => r.id === editing);
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {data.rooms.map((r) => (
+          <article key={r.id} className={cardClass}>
+            {r.photos[0] ? (
+              <img src={r.photos[0].src} alt="" className="h-32 w-full rounded-lg object-cover" />
+            ) : (
+              <div className="grid h-32 place-items-center rounded-lg bg-muted text-sm">
+                No photo yet
+              </div>
+            )}
+            <h3 className="text-lg">{r.name[0]}</h3>
+            <p className="text-xs text-muted-foreground">
+              {r.photos.length} photos · {r.active ? "on the website" : "hidden"}
+            </p>
+            <Count data={data} room={r} />
+            <Button
+              variant={editing === r.id ? "default" : "outline"}
+              aria-expanded={editing === r.id}
+              onClick={() => setEditing(editing === r.id ? null : r.id)}
+            >
+              {editing === r.id ? "Close editor" : "Edit details and photos"}
+            </Button>
+          </article>
+        ))}
+      </div>
+      {room && (
+        <section key={room.id} className={cardClass}>
+          <h2 className="text-xl">{room.name[0]}</h2>
           <RoomFields room={room} />
           {/* The server returns photos already sorted; position is the displayed order. */}
           {room.photos.map((photo, index) => (
             <Photo key={photo.id} photo={photo} order={index + 1} />
           ))}
           <AddPhoto room={room} />
-        </details>
-      ))}
+        </section>
+      )}
       <details className={cardClass}>
         <summary className="cursor-pointer">Add a room</summary>
         <RoomFields />

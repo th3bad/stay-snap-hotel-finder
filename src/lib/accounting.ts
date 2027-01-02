@@ -39,7 +39,9 @@ export function paidFor(payments: Payment[], bookingId: string) {
 const maghreb =
   /tunis|alg[eé]ri|libye|libya|maroc|morocco|mauritani|تونس|الجزائر|ليبيا|المغرب|موريتانيا/i;
 
-export function touristTaxFor(b: BookingRequest) {
+export function touristTaxFor(
+  b: Pick<BookingRequest, "arrival" | "departure" | "adults" | "childAges" | "country">,
+) {
   const resident = maghreb.test(b.country);
   const persons = b.adults + b.childAges.filter((age) => age > 12).length;
   const nights = Math.min(nightsOf(b), touristTax.maxNights);

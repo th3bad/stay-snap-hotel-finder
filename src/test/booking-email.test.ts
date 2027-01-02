@@ -46,6 +46,7 @@ describe("guest emails", () => {
       arrival: "2099-01-01",
       departure: "2099-01-03",
       adults: 2,
+      other_adults: ["Alex"],
       child_ages: [],
       room_preference: "garden",
       board_preference: "DP",

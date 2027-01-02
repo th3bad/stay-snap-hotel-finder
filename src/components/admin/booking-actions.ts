@@ -1,5 +1,5 @@
 import { bookingEmail } from "@/lib/booking-email";
-import { displayStatus, reference, toCsv } from "@/lib/admin-insights";
+import { displayStatus, guestNames, hasEmail, reference, toCsv } from "@/lib/admin-insights";
 import type { AdminData, BookingRequest } from "@/lib/website-content";
 
 export function roomName(data: AdminData, id: string) {
@@ -15,6 +15,7 @@ export function openVoucher(data: AdminData, b: BookingRequest) {
       reference: reference(b.id),
       language,
       guestName: b.guestName,
+      otherAdults: b.otherAdults ?? [],
       arrival: b.arrival,
       departure: b.departure,
       adults: b.adults,
@@ -41,6 +42,7 @@ export function downloadBookings(data: AdminData, bookings: BookingRequest[]) {
       "Received",
       "Status",
       "Guest",
+      "Other adults",
       "Email",
       "Phone",
       "Arrival",
@@ -57,7 +59,8 @@ export function downloadBookings(data: AdminData, bookings: BookingRequest[]) {
       b.createdAt.slice(0, 10),
       displayStatus(b),
       b.guestName,
-      b.email,
+      (b.otherAdults ?? []).join(", "),
+      hasEmail(b.email) ? b.email : "",
       b.phone,
       b.arrival,
       b.departure,
@@ -92,7 +95,7 @@ export function printList(
       (b) =>
         `<tr>${[
           b[kind],
-          b.guestName,
+          guestNames(b).join(", "),
           reference(b.id),
           roomName(data, b.roomPreference),
           b.boardPreference,

@@ -148,6 +148,7 @@ describe("booking contact details", () => {
     country: "TN",
     language: "en",
     display_currency: "TND",
+    other_adults: ["Second Guest"],
     consent: true,
   };
   it("stores the country by name and the phone with its dialling code", () => {
@@ -160,6 +161,10 @@ describe("booking contact details", () => {
     expect(bookingSchema.safeParse({ ...request, country: "" }).success).toBe(false);
     expect(bookingSchema.safeParse({ ...request, country: "FR" }).success).toBe(false);
     expect(bookingSchema.safeParse({ ...request, phone: "123" }).success).toBe(false);
+  });
+  it("requires a name for every adult", () => {
+    expect(bookingSchema.safeParse({ ...request, other_adults: [] }).success).toBe(false);
+    expect(bookingSchema.safeParse({ ...request, adults: 1, other_adults: [] }).success).toBe(true);
   });
   it("spots mistyped and throwaway email addresses", () => {
     expect(emailProblem("a@gmial.com")).toEqual({ reason: "typo", suggestion: "a@gmail.com" });

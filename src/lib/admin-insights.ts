@@ -70,3 +70,51 @@ export function whatsappLink(phone: string) {
   if (digits.length === 8) digits = `216${digits}`; // Tunisian number without country code
   return digits.length >= 10 ? `https://wa.me/${digits}` : null;
 }
+
+/** Confirmed bookings sleeping in the hotel on the night of `date`. */
+export function inHouse(bookings: BookingRequest[], date: string) {
+  return bookings.filter(
+    (b) => displayStatus(b) === "confirmed" && b.arrival <= date && b.departure > date,
+  );
+}
+
+/** Share of rooms sold that night, or null until staff enter their room counts. */
+export function occupancy(data: AdminData, date: string) {
+  const capacity = Object.values(data.settings.inventory).reduce((sum, count) => sum + count, 0);
+  return capacity ? Math.round((inHouse(data.bookingRequests, date).length / capacity) * 100) : null;
+}
+
+/** Bookings added by staff without an address carry a placeholder that can never receive mail. */
+export const hasEmail = (email: string) => !email.endsWith("@nahrawess.invalid");
+
+export const guestNames = (b: BookingRequest) => [b.guestName, ...(b.otherAdults ?? [])];
+
+export const addDays = (day: string, count: number) => {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+};
+
+const nightsBetweenDays = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+
+/** Confirmed accommodation figures for the stays that arrive in `month` (YYYY-MM). */
+export function monthReport(data: AdminData, month: string) {
+  const stays = data.bookingRequests.filter(
+    (b) => displayStatus(b) === "confirmed" && b.arrival.startsWith(month),
+  );
+  const revenue = stays.reduce((sum, b) => sum + (b.confirmedTotal ?? 0), 0);
+  const roomNights = stays.reduce((sum, b) => sum + nightsBetweenDays(b.arrival, b.departure), 0);
+  const [year, number] = month.split("-").map(Number);
+  const days = new Date(year!, number!, 0).getDate();
+  const capacity =
+    Object.values(data.settings.inventory).reduce((sum, count) => sum + count, 0) * days;
+  return {
+    bookings: stays.length,
+    revenue,
+    roomNights,
+    adr: roomNights ? revenue / roomNights : null,
+    revPar: capacity ? revenue / capacity : null,
+    occupancy: capacity ? Math.round((roomNights / capacity) * 100) : null,
+  };
+}

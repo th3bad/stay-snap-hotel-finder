@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -7,6 +7,7 @@ import {
   BedDouble,
   CalendarRange,
   Calculator,
+  CalendarDays,
   Globe,
   History,
   LayoutDashboard,
@@ -22,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
 import { Arrivals, Departures } from "@/components/admin/movements";
 import { Overview } from "@/components/admin/overview";
+import { Schedule } from "@/components/admin/schedule";
 import { displayStatus } from "@/lib/admin-insights";
 import { Activity, Profile } from "@/components/admin/account";
 import { Images } from "@/components/admin/images";
@@ -48,20 +50,37 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-const tabs = [
-  ["requests", "Requests", Requests, Inbox],
-  ["arrivals", "Arrivals", Arrivals, Luggage],
-  ["departures", "Departures", Departures, LogOut],
-  ["rooms", "Rooms", Rooms, BedDouble],
-  ["rates", "Rates", Rates, CalendarRange],
-  ["stop-sales", "Stop sales", StopSales, Ban],
-  ["offers", "Special offers", Offers, BadgePercent],
-  ["accounting", "Accounting", Accounting, Calculator],
-  ["website", "Website", Website, Globe],
-  ["images", "Website photos", Images, ImagesIcon],
-  ["profile", "Profile", Profile, UserRound],
-  ["activity", "Activity", Activity, History],
+const groups = [
+  [
+    "Daily operations",
+    [
+      ["schedule", "Schedule", Schedule, CalendarDays],
+      ["requests", "Bookings", Requests, Inbox],
+      ["arrivals", "Arrivals", Arrivals, Luggage],
+      ["departures", "Departures", Departures, LogOut],
+    ],
+  ],
+  [
+    "Catalog",
+    [
+      ["rooms", "Rooms", Rooms, BedDouble],
+      ["rates", "Rates", Rates, CalendarRange],
+      ["stop-sales", "Stop sales", StopSales, Ban],
+      ["offers", "Special offers", Offers, BadgePercent],
+    ],
+  ],
+  ["Business", [["accounting", "Reports and accounts", Accounting, Calculator]]],
+  [
+    "Technical",
+    [
+      ["website", "Website", Website, Globe],
+      ["images", "Website photos", Images, ImagesIcon],
+      ["profile", "Profile", Profile, UserRound],
+      ["activity", "Activity", Activity, History],
+    ],
+  ],
 ] as const;
+const tabs = groups.flatMap(([, items]) => [...items]);
 
 function AdminPage() {
   // undefined: still checking; null: signed out.
@@ -157,23 +176,28 @@ function Dashboard() {
     <Tabs
       value={tab}
       onValueChange={setTab}
-      className="gap-6 md:grid md:grid-cols-[13rem_minmax(0,1fr)]"
+      className="gap-6 md:grid md:grid-cols-[14rem_minmax(0,1fr)]"
     >
-      <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-card p-2 md:sticky md:top-4 md:flex-col md:items-stretch md:self-start">
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border bg-card p-2 md:sticky md:top-4 md:flex-col md:flex-nowrap md:items-stretch md:self-start">
         <TabsTrigger value="overview" className={trigger}>
           <LayoutDashboard size={16} />
-          Overview
+          Dashboard
         </TabsTrigger>
-        {tabs.map(([id, label, , Icon]) => (
-          <TabsTrigger key={id} value={id} className={trigger}>
-            <Icon size={16} />
-            {label}
-            {id === "requests" && waiting > 0 && (
-              <span className="ms-auto rounded-full bg-[var(--brand-gold)] px-2 text-xs text-[var(--sea-deep)]">
-                {waiting}
-              </span>
-            )}
-          </TabsTrigger>
+        {groups.map(([group, items]) => (
+          <Fragment key={group}>
+            <span className="hidden px-3 pt-3 text-xs text-muted-foreground md:block">{group}</span>
+            {items.map(([id, label, , Icon]) => (
+              <TabsTrigger key={id} value={id} className={trigger}>
+                <Icon size={16} />
+                {label}
+                {id === "requests" && waiting > 0 && (
+                  <span className="ms-auto rounded-full bg-[var(--brand-gold)] px-2 text-xs text-[var(--sea-deep)]">
+                    {waiting}
+                  </span>
+                )}
+              </TabsTrigger>
+            ))}
+          </Fragment>
         ))}
         <Button variant="ghost" disabled={isFetching} onClick={() => void refetch()}>
           <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />

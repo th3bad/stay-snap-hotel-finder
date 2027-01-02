@@ -5,7 +5,7 @@ import { confirmBooking, saveRequestStatus } from "@/lib/admin.functions";
 import { requestStatuses } from "@/lib/request-status";
 import { stayEstimate, type Board } from "@/lib/seasonal-pricing";
 import type { AdminData, BookingRequest } from "@/lib/website-content";
-import { displayStatus, reference, whatsappLink } from "@/lib/admin-insights";
+import { displayStatus, guestNames, hasEmail, reference, whatsappLink } from "@/lib/admin-insights";
 import { downloadBookings, openVoucher, roomName } from "./booking-actions";
 import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
 
@@ -156,7 +156,7 @@ function Confirm({ data, booking }: { data: AdminData; booking: BookingRequest }
           <input name="message" maxLength={1000} className={inputClass} />
         </Field>
       </div>
-      <Button type="submit" value="email" disabled={busy}>
+      <Button type="submit" value="email" disabled={busy || !hasEmail(booking.email)}>
         {busy ? "Working…" : confirmed ? "Resend voucher" : "Confirm and email"}
       </Button>
       <Button type="submit" value="no-email" variant="outline" disabled={busy}>
@@ -204,7 +204,7 @@ export function Requests({ data }: { data: AdminData }) {
   const bookings = data.bookingRequests.filter(
     (b) =>
       (status === "all" || displayStatus(b) === status) &&
-      matches(b.guestName, b.email, b.phone, reference(b.id)),
+      matches(...guestNames(b), b.email, b.phone, reference(b.id)),
   );
   const enquiries = data.contactSubmissions.filter(
     (c) =>
@@ -286,10 +286,17 @@ export function Requests({ data }: { data: AdminData }) {
                 {b.childAges.length > 0 && ` · children aged ${b.childAges.join(", ")}`} ·{" "}
                 {roomName(data, b.roomPreference)} · {b.boardPreference}
               </p>
+              {!!b.otherAdults?.length && (
+                <p className="text-sm">Other adults: {b.otherAdults.join(", ")}</p>
+              )}
               <p className="text-sm">
-                <a className="underline" href={`mailto:${b.email}`}>
-                  {b.email}
-                </a>{" "}
+                {hasEmail(b.email) ? (
+                  <a className="underline" href={`mailto:${b.email}`}>
+                    {b.email}
+                  </a>
+                ) : (
+                  "No email"
+                )}{" "}
                 {[b.phone, b.country, b.language.toUpperCase(), b.displayCurrency]
                   .filter(Boolean)
                   .join(" · ")}

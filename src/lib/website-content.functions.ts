@@ -39,7 +39,7 @@ export const getPublicWebsiteContent = createServerFn({method:'GET'}).handler(as
   const {loadSettings}=await import('./settings.server');
   const saved=await loadSettings();
   const settings={...saved,stopSales:saved.stopSales.map(sale=>({...sale,note:''}))};
-  return {ok:true,settings,rooms,images,eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):await (await import('./exchange.server')).automaticEurRate(),eurAutomatic:!exchangeResult.data,seasons:(ratesResult.data??[]).map(rate=>({
+  return {ok:true,settings:{...settings,inventory:{}},rooms,images,eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):await (await import('./exchange.server')).automaticEurRate(),eurAutomatic:!exchangeResult.data,seasons:(ratesResult.data??[]).map(rate=>({
    id:rate.id,from:rate.starts_on,to:rate.ends_on,dp:rate.dp===null?null:Number(rate.dp),ais:Number(rate.ais),single:Number(rate.single_supplement),
    sea:Number(rate.sea_supplement),family:Number(rate.family_supplement),junior:Number(rate.junior_supplement),minimum:rate.minimum_nights,
   }))};

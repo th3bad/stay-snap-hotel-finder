@@ -2,6 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { clearExchangeRate, saveExchangeRate, saveSeason } from "@/lib/admin.functions";
 import type { AdminData, AdminSeason } from "@/lib/website-content";
+import { RateCalendar } from "./rate-calendar";
 import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
 
 const amounts = [
@@ -95,6 +96,7 @@ export function Rates({ data }: { data: AdminData }) {
   const { busy, save } = useSave();
   return (
     <div className="space-y-4">
+      <RateCalendar data={data} />
       <form
         className={cardClass}
         onSubmit={(event) => {

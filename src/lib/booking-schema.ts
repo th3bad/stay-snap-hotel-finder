@@ -22,11 +22,13 @@ export const bookingSchema = z.object({
  ...common, arrival: date, departure: date, adults: z.number().int().min(1).max(20),
  child_ages: z.array(z.number().int().min(0).max(17)).max(20),
  room_preference: z.string().trim().max(200), board_preference: z.enum(boardPlans),
- extras: z.string().trim().max(2000), promo_code: z.string().trim().max(50),
+ extras: z.string().trim().max(2000),
+ other_adults: z.array(z.string().trim().min(2).max(100)).max(19).default([]), promo_code: z.string().trim().max(50),
  phone: z.string().trim().max(50), country: z.string().refine(isCountry, 'Country required'),
  display_currency: z.enum(['TND','EUR']),
 }).refine(d => d.arrival >= new Date().toISOString().slice(0,10), {path:['arrival'], message:'Arrival must not be in the past'})
 .refine(d => nightsBetween(d.arrival,d.departure) > 0, {path:['departure'],message:'Departure must be after arrival'})
+.refine(d => d.other_adults.length === d.adults - 1, {path:['other_adults'],message:'Name every adult'})
 .refine(d => isCountry(d.country) && fullPhone(d.phone,d.country) !== null, {path:['phone'],message:'Phone number does not match the country'})
 // Staff read the country by name; the browser sends its code.
 .transform(d => isCountry(d.country) ? {...d, country: countryName(d.country), phone: fullPhone(d.phone,d.country) ?? d.phone} : d);

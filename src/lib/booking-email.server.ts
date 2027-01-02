@@ -32,7 +32,11 @@ async function currentEurRate() {
   return data ? Number(data.tnd_per_unit) : automaticEurRate();
 }
 
-export async function toEmailBooking(row: BookingRow, reference: string): Promise<EmailBooking> {
+export async function toEmailBooking(
+  row: BookingRow,
+  reference: string,
+  otherAdults: string[] = [],
+): Promise<EmailBooking> {
   const language = row.language === "fr" || row.language === "ar" ? row.language : "en";
   const { data: room } = await supabaseAdmin
     .from("room_types")
@@ -43,6 +47,7 @@ export async function toEmailBooking(row: BookingRow, reference: string): Promis
     reference,
     language,
     guestName: row.guest_name,
+    otherAdults,
     arrival: row.arrival,
     departure: row.departure,
     adults: row.adults,
@@ -82,13 +87,13 @@ async function estimate(row: BookingRow): Promise<number | null> {
   return result && "total" in result ? result.total : null;
 }
 
-export async function emailBooking(row: BookingRow, reference: string) {
+export async function emailBooking(row: BookingRow, reference: string, otherAdults: string[] = []) {
   const { count } = await supabaseAdmin
     .from("booking_requests")
     .select("id", { count: "exact", head: true })
     .gte("created_at", new Date(Date.now() - 3600_000).toISOString());
   if ((count ?? 0) > HOURLY_LIMIT) return false;
-  const message = bookingEmail(await toEmailBooking(row, reference), {
+  const message = bookingEmail(await toEmailBooking(row, reference, otherAdults), {
     confirmed: false,
     totalTnd: await estimate(row),
   });

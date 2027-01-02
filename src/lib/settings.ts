@@ -39,6 +39,8 @@ export const siteSchema = z.object({
 });
 
 export const settingsSchema = z.object({
+  /** Number of physical rooms per room type, for occupancy. Staff only. */
+  inventory: z.record(z.string().max(60), z.number().int().min(0).max(500)).default({}),
   stopSales: z.array(stopSaleSchema).max(200),
   offers: z.array(offerSchema).max(100),
   site: siteSchema,
@@ -52,6 +54,7 @@ export type HotelSettings = z.infer<typeof settingsSchema>;
 const blank = { en: "", fr: "", ar: "" };
 export const defaultSettings: HotelSettings = {
   stopSales: [],
+  inventory: {},
   offers: [],
   site: {
     bookingOpen: true,

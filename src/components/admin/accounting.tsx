@@ -13,6 +13,7 @@ import {
 } from "@/lib/accounting";
 import type { AdminData, BookingRequest } from "@/lib/website-content";
 import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
+import { Reports } from "./reports";
 import { openStatement } from "./statement";
 
 const tnd = (value: number) => `${value.toFixed(3)} TND`;
@@ -222,6 +223,8 @@ export function Accounting({ data }: { data: AdminData }) {
           Export for the accountant (CSV)
         </Button>
       </div>
+      <Reports data={data} month={month} />
+      <h2 className="text-xl">Accounts</h2>
       <dl className="grid gap-3 sm:grid-cols-3">
         {figures.map(([label, value]) => (
           <div key={label} className="rounded-xl border border-border bg-card p-4">

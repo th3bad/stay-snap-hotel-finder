@@ -3,6 +3,7 @@ export type EmailBooking = {
   reference: string;
   language: "en" | "fr" | "ar";
   guestName: string;
+  otherAdults?: string[];
   arrival: string;
   departure: string;
   adults: number;
@@ -136,7 +137,7 @@ export function bookingEmail(booking: EmailBooking, extra: EmailExtra) {
   );
   const rows: [string, string][] = [
     [t.reference, booking.reference],
-    [t.guest, booking.guestName],
+    [t.guest, [booking.guestName, ...(booking.otherAdults ?? [])].join(", ")],
     [t.arrival, booking.arrival],
     [t.departure, booking.departure],
     [t.nights, String(nights)],

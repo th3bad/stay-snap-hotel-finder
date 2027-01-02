@@ -76,6 +76,7 @@ function Movements({ data, kind }: { data: AdminData; kind: "arrival" | "departu
                     {roomName(data, b.roomPreference)} · {b.boardPreference} · {b.adults} adults,{" "}
                     {b.childAges.length} children
                   </p>
+                  {!!b.otherAdults?.length && <p>With: {b.otherAdults.join(", ")}</p>}
                   {b.adminNotes && <p>Note: {b.adminNotes}</p>}
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" onClick={() => openVoucher(data, b)}>

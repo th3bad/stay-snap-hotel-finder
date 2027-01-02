@@ -37,7 +37,7 @@ function Account({ data, booking }: { data: AdminData; booking: BookingRequest }
     <details className={cardClass}>
       <summary className="cursor-pointer text-sm">
         <strong>{booking.guestName}</strong> · {reference(booking.id)} · {booking.arrival}
-        {booking.status === "closed" && " · closed"} · total {tnd(s.total)} ·{" "}
+        {booking.status === "closed" && " · cancelled"} · total {tnd(s.total)} ·{" "}
         <span className={s.balance > 0 ? "font-semibold text-destructive" : "font-semibold"}>
           {s.balance > 0 ? `due ${state}` : state}
         </span>
@@ -132,13 +132,13 @@ function Account({ data, booking }: { data: AdminData; booking: BookingRequest }
 
 export function Accounting({ data }: { data: AdminData }) {
   const [month, setMonth] = useState(localDate().slice(0, 7));
-  const [withClosed, setWithClosed] = useState(true);
+  const [withCancelled, setWithCancelled] = useState(false);
   const [owingOnly, setOwingOnly] = useState(false);
   const bookings = data.bookingRequests
     .filter(
       (b) =>
         b.confirmed &&
-        (withClosed || b.status !== "closed") &&
+        (withCancelled || b.status !== "closed" || statement(b, data.payments).paid !== 0) &&
         (!month || b.arrival.startsWith(month)),
     )
     .sort((a, b) => a.arrival.localeCompare(b.arrival));
@@ -161,7 +161,7 @@ export function Accounting({ data }: { data: AdminData }) {
         "Guest",
         "Arrival",
         "Departure",
-        "Closed",
+        "Cancelled",
         "Accommodation",
         "Excl. VAT",
         "VAT",
@@ -205,10 +205,10 @@ export function Accounting({ data }: { data: AdminData }) {
         <label className="flex items-center gap-2 py-2 text-sm">
           <input
             type="checkbox"
-            checked={withClosed}
-            onChange={(e) => setWithClosed(e.target.checked)}
+            checked={withCancelled}
+            onChange={(e) => setWithCancelled(e.target.checked)}
           />
-          Include closed bookings
+          Include cancelled bookings
         </label>
         <label className="flex items-center gap-2 py-2 text-sm">
           <input

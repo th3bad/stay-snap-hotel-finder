@@ -8,7 +8,7 @@ export type SiteImage = {
  id:string;slot:string;url:string;storagePath:string|null;alt:Words;sortOrder:number;active:boolean;
 };
 export type PublicWebsiteContent = {
- ok:boolean;rooms:RoomType[];seasons:Season[];images:SiteImage[];eurRate:number|null;settings:HotelSettings;
+ ok:boolean;rooms:RoomType[];seasons:Season[];images:SiteImage[];eurRate:number|null;eurAutomatic?:boolean;settings:HotelSettings;
 };
 export type AdminRoom = RoomType & {active:boolean;sortOrder:number};
 export type AdminSeason = Season & {active:boolean};
@@ -23,6 +23,6 @@ export type ContactSubmission = {
 export type ActivityEntry = {id:string;createdAt:string;action:string;entityType:string;entityId:string;summary:Record<string,string|number|boolean|null>};
 export type AdminData = {
  rooms:AdminRoom[];seasons:AdminSeason[];images:SiteImage[];bookingRequests:BookingRequest[];contactSubmissions:ContactSubmission[];
- activity:ActivityEntry[];settings:HotelSettings;payments:Payment[];profile:AdminProfile|null;eurRate:number|null;adminEmail:string;
+ activity:ActivityEntry[];settings:HotelSettings;payments:Payment[];profile:AdminProfile|null;eurRate:number|null;effectiveEurRate:number|null;adminEmail:string;
 };
 export const emptyPublicContent:PublicWebsiteContent={ok:false,rooms:[],seasons:[],images:[],eurRate:null,settings:defaultSettings};

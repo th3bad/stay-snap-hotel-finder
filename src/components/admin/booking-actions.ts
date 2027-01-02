@@ -1,5 +1,5 @@
 import { bookingEmail } from "@/lib/booking-email";
-import { reference, toCsv } from "@/lib/admin-insights";
+import { displayStatus, reference, toCsv } from "@/lib/admin-insights";
 import type { AdminData, BookingRequest } from "@/lib/website-content";
 
 export function roomName(data: AdminData, id: string) {
@@ -24,6 +24,7 @@ export function openVoucher(data: AdminData, b: BookingRequest) {
       board: b.boardPreference,
       email: b.email,
       phone: b.phone,
+      eurRate: b.displayCurrency === "EUR" ? data.effectiveEurRate : null,
     },
     { confirmed: true, totalTnd: b.confirmedTotal ?? null },
   );
@@ -54,7 +55,7 @@ export function downloadBookings(data: AdminData, bookings: BookingRequest[]) {
     ...bookings.map((b) => [
       reference(b.id),
       b.createdAt.slice(0, 10),
-      b.confirmed && b.status !== "closed" ? "confirmed" : b.status,
+      displayStatus(b),
       b.guestName,
       b.email,
       b.phone,
@@ -76,4 +77,40 @@ export function downloadBookings(data: AdminData, bookings: BookingRequest[]) {
   });
   link.click();
   URL.revokeObjectURL(url);
+}
+
+/** A one-page list for the front desk. */
+export function printList(
+  data: AdminData,
+  title: string,
+  kind: "arrival" | "departure",
+  bookings: BookingRequest[],
+) {
+  const escape = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const rows = bookings
+    .map(
+      (b) =>
+        `<tr>${[
+          b[kind],
+          b.guestName,
+          reference(b.id),
+          roomName(data, b.roomPreference),
+          b.boardPreference,
+          `${b.adults} + ${b.childAges.length}`,
+          b.phone,
+          b.adminNotes,
+        ]
+          .map((cell) => `<td>${escape(cell)}</td>`)
+          .join("")}</tr>`,
+    )
+    .join("");
+  const html = `<!doctype html><meta charset="utf-8"><title>${title}</title>
+<style>body{font:12px sans-serif;margin:24px}table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #bbb;padding:5px;text-align:left}</style>
+<h1>Nahrawess: ${title}</h1><table><tr><th>Date</th><th>Guest</th><th>Reference</th><th>Room</th>
+<th>Board</th><th>Adults + children</th><th>Phone</th><th>Notes</th></tr>${rows}</table>`;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  const tab = window.open(url, "_blank");
+  tab?.addEventListener("load", () => tab.print());
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

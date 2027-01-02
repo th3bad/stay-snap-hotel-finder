@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { saveExchangeRate, saveSeason } from "@/lib/admin.functions";
+import { clearExchangeRate, saveExchangeRate, saveSeason } from "@/lib/admin.functions";
 import type { AdminData, AdminSeason } from "@/lib/website-content";
 import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
 
@@ -91,6 +91,7 @@ function SeasonForm({ season }: { season?: AdminSeason }) {
 
 export function Rates({ data }: { data: AdminData }) {
   const send = useServerFn(saveExchangeRate);
+  const clear = useServerFn(clearExchangeRate);
   const { busy, save } = useSave();
   return (
     <div className="space-y-4">
@@ -101,7 +102,7 @@ export function Rates({ data }: { data: AdminData }) {
           void save(() => send({ data: { tndPerUnit: form.number("rate") } }));
         }}
       >
-        <Field label="Approved exchange rate: TND for 1 EUR (guests see estimates only)">
+        <Field label="Your exchange rate: TND for 1 EUR (leave empty to use the automatic daily rate)">
           <input
             name="rate"
             type="number"
@@ -115,6 +116,22 @@ export function Rates({ data }: { data: AdminData }) {
         <Button type="submit" disabled={busy}>
           Save exchange rate
         </Button>
+        {data.eurRate !== null ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => void save(() => clear(), "Using the automatic rate")}
+          >
+            Use the automatic rate
+          </Button>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {data.effectiveEurRate
+              ? `Automatic rate in use: 1 EUR = ${data.effectiveEurRate.toFixed(3)} TND.`
+              : "The automatic rate is unavailable right now."}
+          </p>
+        )}
       </form>
       <p className="text-sm text-muted-foreground">
         Changes are public immediately. Published seasons cannot overlap.

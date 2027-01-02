@@ -10,6 +10,7 @@ import {
   Globe,
   History,
   LayoutDashboard,
+  LogOut,
   Luggage,
   RefreshCw,
   Images as ImagesIcon,
@@ -19,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
-import { Arrivals } from "@/components/admin/arrivals";
+import { Arrivals, Departures } from "@/components/admin/movements";
 import { Overview } from "@/components/admin/overview";
 import { displayStatus } from "@/lib/admin-insights";
 import { Activity, Profile } from "@/components/admin/account";
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/admin")({
 const tabs = [
   ["requests", "Requests", Requests, Inbox],
   ["arrivals", "Arrivals", Arrivals, Luggage],
+  ["departures", "Departures", Departures, LogOut],
   ["rooms", "Rooms", Rooms, BedDouble],
   ["rates", "Rates", Rates, CalendarRange],
   ["stop-sales", "Stop sales", StopSales, Ban],

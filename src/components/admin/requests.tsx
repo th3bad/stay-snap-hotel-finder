@@ -11,7 +11,8 @@ import { cardClass, Field, formValues, inputClass, useSave } from "./shared";
 
 type Item = { id: string; status: string; adminNotes: string };
 
-function Review({ kind, item }: { kind: "booking" | "contact"; item: Item }) {
+function Review({ item }: { item: Item }) {
+  const kind = "contact" as const;
   const send = useServerFn(saveRequestStatus);
   const { busy, save } = useSave();
   return (
@@ -66,6 +67,52 @@ function websiteEstimate(data: AdminData, b: BookingRequest) {
   return result && "total" in result && result.total !== undefined
     ? { total: result.total, offer: result.offer, discount: result.discount ?? 0 }
     : null;
+}
+
+/** Staff notes, and cancelling or restoring a booking. */
+function Manage({ booking }: { booking: BookingRequest }) {
+  const send = useServerFn(saveRequestStatus);
+  const { busy, save } = useSave();
+  const cancelled = booking.status === "closed";
+  const store = (status: "pending" | "reviewed" | "closed", adminNotes: string, done: string) =>
+    save(() => send({ data: { kind: "booking", id: booking.id, status, adminNotes } }), done);
+  return (
+    <form
+      className="flex flex-wrap items-end gap-3"
+      onSubmit={(event) => {
+        const form = formValues(event);
+        const status = requestStatuses.find((value) => value === booking.status) ?? "pending";
+        void store(status, form.text("notes"), "Notes saved");
+      }}
+    >
+      <div className="min-w-60 flex-1">
+        <Field label="Staff notes">
+          <textarea
+            name="notes"
+            rows={2}
+            maxLength={5000}
+            defaultValue={booking.adminNotes}
+            className={inputClass}
+          />
+        </Field>
+      </div>
+      <Button type="submit" variant="outline" disabled={busy}>
+        Save notes
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={busy}
+        onClick={() => {
+          if (cancelled) void store("pending", booking.adminNotes, "Booking restored");
+          else if (window.confirm("Cancel this booking? The guest is not emailed."))
+            void store("closed", booking.adminNotes, "Booking cancelled");
+        }}
+      >
+        {cancelled ? "Restore booking" : "Cancel booking"}
+      </Button>
+    </form>
+  );
 }
 
 function Confirm({ data, booking }: { data: AdminData; booking: BookingRequest }) {
@@ -131,6 +178,7 @@ function Confirm({ data, booking }: { data: AdminData; booking: BookingRequest }
 const tones: Record<string, string> = {
   confirmed: "bg-[#d8f2e3] text-[#10663a]",
   pending: "bg-[var(--accent)] text-[var(--gold)]",
+  cancelled: "bg-muted text-muted-foreground",
   reviewed: "bg-[var(--secondary)] text-[var(--sea-deep)]",
   closed: "bg-muted text-muted-foreground",
 };
@@ -164,7 +212,9 @@ export function Requests({ data }: { data: AdminData }) {
       matches(c.guestName, c.email, c.message, reference(c.id, "NE")),
   );
   const statuses =
-    kind === "bookings" ? ["all", "confirmed", ...requestStatuses] : ["all", ...requestStatuses];
+    kind === "bookings"
+      ? ["all", "pending", "confirmed", "cancelled"]
+      : ["all", ...requestStatuses];
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
@@ -258,13 +308,13 @@ export function Requests({ data }: { data: AdminData }) {
               {b.emailError && (
                 <p className="text-sm text-destructive">Last email failed: {b.emailError}</p>
               )}
-              {b.confirmed && (
+              {displayStatus(b) === "confirmed" && (
                 <Button variant="outline" onClick={() => openVoucher(data, b)}>
                   Print voucher
                 </Button>
               )}
-              <Confirm data={data} booking={b} />
-              <Review kind="booking" item={b} />
+              {b.status !== "closed" && <Confirm data={data} booking={b} />}
+              <Manage booking={b} />
             </article>
           );
         })}
@@ -280,7 +330,7 @@ export function Requests({ data }: { data: AdminData }) {
             </a>
             <p className="text-sm whitespace-pre-wrap">{c.message}</p>
             <p className="text-xs text-muted-foreground">Received {received(c.createdAt)}</p>
-            <Review kind="contact" item={c} />
+            <Review item={c} />
           </article>
         ))}
     </div>

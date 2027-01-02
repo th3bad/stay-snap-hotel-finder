@@ -50,15 +50,18 @@ export function touristTaxFor(b: BookingRequest) {
 }
 
 export function statement(b: BookingRequest, payments: Payment[]) {
-  const accommodation = b.confirmedTotal ?? 0;
-  const tax = touristTaxFor(b).amount;
-  const total = money(accommodation + tax + invoiceFee);
+  // A cancelled booking is not billed, so anything already received is due back.
+  const cancelled = b.status === "closed";
+  const accommodation = cancelled ? 0 : (b.confirmedTotal ?? 0);
+  const tax = cancelled ? 0 : touristTaxFor(b).amount;
+  const fee = cancelled ? 0 : invoiceFee;
+  const total = money(accommodation + tax + fee);
   const paid = paidFor(payments, b.id);
   return {
     accommodation,
     ...vatSplit(accommodation),
     tax,
-    fee: invoiceFee,
+    fee,
     total,
     paid,
     balance: money(total - paid),

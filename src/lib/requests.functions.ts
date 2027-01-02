@@ -1,11 +1,18 @@
 import { createServerFn } from '@tanstack/react-start';
-import { bookingSchema, contactSchema } from './booking-schema';
+import { z } from 'zod';
+import { bookingSchema, contactSchema, type BookingInput } from './booking-schema';
 import { stoppedBy } from './settings';
 // Public submission actions: validated insert-only operations, never reads of guest data.
 export const submitBooking = createServerFn({ method: 'POST' })
- .inputValidator((input: unknown) => bookingSchema.parse(input))
+ .inputValidator((input: unknown) => {
+  bookingSchema.parse(input);
+  // The handler parses again: the parsed form (country by name) would not validate twice.
+  return input as BookingInput;
+ })
  .handler(async ({data}) => {
-  const { website: _honeypot, ...row } = data;
+  const { website: _honeypot, ...row } = bookingSchema.parse(data);
+  const {checkEmailAddress}=await import('./email-check.server');
+  if(await checkEmailAddress(row.email))return {ok:false,reference:'',emailed:false,error:'email'};
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   // Closed dates are enforced here, whatever the browser showed.
   const {loadSettings}=await import('./settings.server');
@@ -25,6 +32,12 @@ export const submitBooking = createServerFn({ method: 'POST' })
    }catch(mailError){console.error('Booking email failed',mailError);}
   }
   return {ok:true,reference,emailed,error:''};
+ });
+export const checkEmail = createServerFn({method:'POST'})
+ .inputValidator((input:unknown) => z.object({email:z.email().max(255)}).parse(input))
+ .handler(async ({data}) => {
+  const {checkEmailAddress}=await import('./email-check.server');
+  return {problem:await checkEmailAddress(data.email)};
  });
 export const submitContact = createServerFn({method:'POST'})
  .inputValidator((input:unknown) => contactSchema.parse(input))

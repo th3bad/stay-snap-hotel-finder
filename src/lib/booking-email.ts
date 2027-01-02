@@ -11,6 +11,8 @@ export type EmailBooking = {
   board: string;
   email: string;
   phone: string;
+  /** Set when the guest browsed in euros: TND for 1 EUR. */
+  eurRate?: number | null;
 };
 
 /** `confirmed` turns the message into the confirmation with its voucher. */
@@ -147,10 +149,12 @@ export function bookingEmail(booking: EmailBooking, extra: EmailExtra) {
     [t.contact, `${booking.email} · ${booking.phone}`],
     ...(extra.totalTnd !== null
       ? [
-          [extra.confirmed ? t.total : t.estimate, `${extra.totalTnd.toFixed(3)} TND`] as [
-            string,
-            string,
-          ],
+          [
+            extra.confirmed ? t.total : t.estimate,
+            `${extra.totalTnd.toFixed(3)} TND${
+              booking.eurRate ? ` (≈ ${(extra.totalTnd / booking.eurRate).toFixed(2)} €)` : ""
+            }`,
+          ] as [string, string],
         ]
       : []),
   ];

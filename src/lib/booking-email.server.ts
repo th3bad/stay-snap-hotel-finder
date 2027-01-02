@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { bookingEmail, type EmailBooking } from "./booking-email";
 import { sendEmail } from "./email.server";
+import { automaticEurRate } from "./exchange.server";
 import { loadSettings } from "./settings.server";
 import { stayEstimate, type Board, type Season } from "./seasonal-pricing";
 
@@ -19,7 +20,17 @@ export type BookingRow = {
   email: string;
   phone: string;
   language: string;
+  display_currency?: string;
 };
+
+async function currentEurRate() {
+  const { data } = await supabaseAdmin
+    .from("exchange_rates")
+    .select("tnd_per_unit")
+    .eq("currency", "EUR")
+    .maybeSingle();
+  return data ? Number(data.tnd_per_unit) : automaticEurRate();
+}
 
 export async function toEmailBooking(row: BookingRow, reference: string): Promise<EmailBooking> {
   const language = row.language === "fr" || row.language === "ar" ? row.language : "en";
@@ -40,6 +51,7 @@ export async function toEmailBooking(row: BookingRow, reference: string): Promis
     board: row.board_preference,
     email: row.email,
     phone: row.phone,
+    eurRate: row.display_currency === "EUR" ? await currentEurRate() : null,
   };
 }
 

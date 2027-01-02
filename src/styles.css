@@ -281,3 +281,7 @@
 .spa-couple h3 { margin-top:0; }
 .spa-gift { margin:0 0 18px; padding:18px 24px; border-radius:24px; background:var(--sea-deep); color:var(--on-photo); font-size:20px; text-align:center; }
 .spa-rules li { list-style:disc; margin-inline-start:20px; line-height:1.8; color:var(--muted-foreground); }
+
+.phone-field { display:flex; align-items:center; gap:8px; }
+.phone-field > span { font-weight:600; white-space:nowrap; }
+.phone-field input { flex:1; min-width:0; }

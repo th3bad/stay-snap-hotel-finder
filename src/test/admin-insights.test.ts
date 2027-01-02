@@ -25,8 +25,8 @@ describe("dashboard insights", () => {
     );
     expect(list.map((b) => b.arrival)).toEqual(["2027-01-05", "2027-02-01"]);
   });
-  it("shows a closed booking as closed even if it was confirmed", () => {
-    expect(displayStatus(booking({ status: "closed" }))).toBe("closed");
+  it("shows a closed booking as cancelled even if it was confirmed", () => {
+    expect(displayStatus(booking({ status: "closed" }))).toBe("cancelled");
   });
   it("adds days across a year boundary", () => {
     expect(localDate(new Date(2026, 11, 31), 1)).toBe("2027-01-01");

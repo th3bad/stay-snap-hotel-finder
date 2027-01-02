@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { bookingSchema } from "@/lib/booking-schema";
+import { emailProblem } from "@/lib/email-check";
 import { statement, summarise, touristTaxFor, type Payment } from "@/lib/accounting";
 import { stayEstimate, type Season } from "@/lib/seasonal-pricing";
 import { bestOffer, stoppedBy, type Offer } from "@/lib/settings";
@@ -126,5 +128,42 @@ describe("accounting", () => {
     const totals = summarise([booking, other], [payment(1000)]);
     expect(totals.outstanding).toBe(751);
     expect(totals.byMethod[0]).toEqual({ method: "cash", amount: 1000 });
+  });
+});
+
+describe("booking contact details", () => {
+  const request = {
+    id: "a42cebe9-dbf5-4f36-ae62-7887bc6f1b76",
+    arrival: "2099-01-10",
+    departure: "2099-01-12",
+    adults: 2,
+    child_ages: [],
+    room_preference: "garden",
+    board_preference: "DP",
+    extras: "",
+    promo_code: "",
+    guest_name: "Test",
+    email: "test@example.com",
+    phone: "20 123 456",
+    country: "TN",
+    language: "en",
+    display_currency: "TND",
+    consent: true,
+  };
+  it("stores the country by name and the phone with its dialling code", () => {
+    expect(bookingSchema.parse(request)).toMatchObject({
+      country: "Tunisia",
+      phone: "+216 20 123 456",
+    });
+  });
+  it("requires a country and a phone number that fits it", () => {
+    expect(bookingSchema.safeParse({ ...request, country: "" }).success).toBe(false);
+    expect(bookingSchema.safeParse({ ...request, country: "FR" }).success).toBe(false);
+    expect(bookingSchema.safeParse({ ...request, phone: "123" }).success).toBe(false);
+  });
+  it("spots mistyped and throwaway email addresses", () => {
+    expect(emailProblem("a@gmial.com")).toEqual({ reason: "typo", suggestion: "a@gmail.com" });
+    expect(emailProblem("a@yopmail.com")).toEqual({ reason: "disposable" });
+    expect(emailProblem("a@gmail.com")).toBeNull();
   });
 });

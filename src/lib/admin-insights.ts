@@ -4,8 +4,9 @@ import type { AdminData, BookingRequest } from "./website-content";
 export const reference = (id: string, prefix = "NR") => `${prefix}-${id.slice(0, 8).toUpperCase()}`;
 
 export function displayStatus(booking: BookingRequest) {
-  if (booking.status === "closed") return "closed";
-  return booking.confirmed ? "confirmed" : booking.status;
+  // The database calls a cancelled booking "closed".
+  if (booking.status === "closed") return "cancelled";
+  return booking.confirmed ? "confirmed" : "pending";
 }
 
 /** Local calendar date, as the front desk sees it. */
@@ -19,6 +20,12 @@ export function upcomingArrivals(bookings: BookingRequest[], from: string, to = 
   return bookings
     .filter((b) => displayStatus(b) === "confirmed" && b.arrival >= from && b.arrival <= to)
     .sort((a, b) => a.arrival.localeCompare(b.arrival));
+}
+
+export function upcomingDepartures(bookings: BookingRequest[], from: string, to = "9999-12-31") {
+  return bookings
+    .filter((b) => displayStatus(b) === "confirmed" && b.departure >= from && b.departure <= to)
+    .sort((a, b) => a.departure.localeCompare(b.departure));
 }
 
 export function attentionItems(data: AdminData, today: string, inNinetyDays: string) {
@@ -38,7 +45,8 @@ export function attentionItems(data: AdminData, today: string, inNinetyDays: str
   const noPhotos = data.rooms.filter((r) => r.active && r.photos.length === 0);
   if (noPhotos.length)
     items.push(`Rooms without photos: ${noPhotos.map((r) => r.name[0]).join(", ")}.`);
-  if (data.eurRate === null) items.push("No EUR exchange rate set, so guests see TND only.");
+  if (data.effectiveEurRate === null)
+    items.push("No EUR exchange rate is available, so guests see TND only.");
   return items;
 }
 

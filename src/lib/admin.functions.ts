@@ -46,7 +46,7 @@ export const getAdminData=createServerFn({method:'GET'}).middleware([requireSupa
   contactSubmissions:(contactsResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,kind:row.kind,guestName:row.guest_name,email:row.email,message:row.message,language:row.language,status:row.status,adminNotes:row.admin_notes})),
   activity:(activityResult.data??[]).map(row=>({id:row.id,createdAt:row.created_at,action:row.action,entityType:row.entity_type,entityId:row.entity_id,summary:row.action!=='settings_saved'&&typeof row.summary==='object'&&row.summary!==null&&!Array.isArray(row.summary)?row.summary as Record<string,string|number|boolean|null>:{}})),
   profile:profileResult.data?{id:profileResult.data.id,displayName:profileResult.data.display_name,jobTitle:profileResult.data.job_title,phone:profileResult.data.phone,avatarUrl:profileResult.data.avatar_path?(signed.get(profileResult.data.avatar_path)??profileResult.data.avatar_url):profileResult.data.avatar_url,avatarPath:profileResult.data.avatar_path}:null,
-  settings,payments,eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):null,adminEmail:typeof context.claims.email==='string'?context.claims.email:'',
+  settings,payments,eurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):null,effectiveEurRate:exchangeResult.data?Number(exchangeResult.data.tnd_per_unit):await (await import('./exchange.server')).automaticEurRate(),adminEmail:typeof context.claims.email==='string'?context.claims.email:'',
  };
 });
 
@@ -70,6 +70,9 @@ export const saveProfile=createServerFn({method:'POST'}).middleware([requireSupa
 });
 export const saveExchangeRate=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({tndPerUnit:z.number().positive().max(100000)}).parse(input)).handler(async ({data,context})=>{
  await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from('exchange_rates').upsert({currency:'EUR',tnd_per_unit:data.tndPerUnit});if(error)throw error;await recordActivity(context.supabase,context.userId,'updated','exchange_rate','EUR',{tndPerUnit:data.tndPerUnit});return {ok:true};
+});
+export const clearExchangeRate=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async ({context})=>{
+ await assertAdmin(context.supabase,context.userId);const {error}=await context.supabase.from('exchange_rates').delete().eq('currency','EUR');if(error)throw error;await recordActivity(context.supabase,context.userId,'deleted','exchange_rate','EUR',{});return {ok:true};
 });
 export const confirmBooking=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({id:z.string().uuid(),totalTnd:z.number().positive().max(1_000_000),note:z.string().trim().max(1000),sendEmail:z.boolean()}).parse(input)).handler(async ({data,context})=>{
  await assertAdmin(context.supabase,context.userId);

@@ -53,7 +53,7 @@ describe("guest emails", () => {
       promo_code: "",
       guest_name: "Sam",
       email: "sam@example.com",
-      country: "",
+      country: "TN",
       language: "en",
       display_currency: "TND",
       consent: true,
